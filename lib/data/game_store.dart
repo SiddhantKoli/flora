@@ -172,6 +172,7 @@ class GameStore {
 
   Future<SaveResult> saveObservation(
       {required File source,
+      List<File> extraSources = const [],
       String? plantId,
       String? speciesId,
       String customName = '',
@@ -186,15 +187,46 @@ class GameStore {
         notes.trim().length > 500) {
       throw ArgumentError('A journal field is too long.');
     }
+    if (extraSources.length > 4) {
+      throw ArgumentError('A visit can have at most five photos.');
+    }
     final bytes = await source.readAsBytes();
     if (bytes.isEmpty) throw StateError('The selected photo is empty.');
     final hash = sha256.convert(bytes).toString();
+    final extraBytes =
+        await Future.wait(extraSources.map((file) => file.readAsBytes()));
+    if (extraBytes.any((value) => value.isEmpty)) {
+      throw StateError('An extra photo is empty.');
+    }
+    final extraHashes =
+        extraBytes.map((value) => sha256.convert(value).toString()).toList();
+    if ({hash, ...extraHashes}.length != 1 + extraHashes.length) {
+      return const SaveResult(
+          observation: null,
+          xpEarned: 0,
+          firstDiscovery: false,
+          duplicateImage: true);
+    }
     final db = await database;
     final existing = await db.query('observations',
         columns: ['id'], where: 'image_hash = ?', whereArgs: [hash], limit: 1);
     final attached = await db.query('observation_photos',
         columns: ['id'], where: 'image_hash = ?', whereArgs: [hash], limit: 1);
-    if (existing.isNotEmpty || attached.isNotEmpty)
+    var duplicate = existing.isNotEmpty || attached.isNotEmpty;
+    for (final extraHash in extraHashes) {
+      final prior = await db.query('observations',
+          columns: ['id'],
+          where: 'image_hash = ?',
+          whereArgs: [extraHash],
+          limit: 1);
+      final attachedExtra = await db.query('observation_photos',
+          columns: ['id'],
+          where: 'image_hash = ?',
+          whereArgs: [extraHash],
+          limit: 1);
+      duplicate = duplicate || prior.isNotEmpty || attachedExtra.isNotEmpty;
+    }
+    if (duplicate)
       return const SaveResult(
           observation: null,
           xpEarned: 0,
@@ -210,10 +242,18 @@ class GameStore {
     await directory.create(recursive: true);
     final image = File(
         p.join(directory.path, '$id${p.extension(source.path).toLowerCase()}'));
-    await image.writeAsBytes(bytes, flush: true);
+    final extraFiles = <File>[];
     var reward = 0;
     var first = false;
     try {
+      await image.writeAsBytes(bytes, flush: true);
+      for (var i = 0; i < extraSources.length; i++) {
+        final extension = p.extension(extraSources[i].path).toLowerCase();
+        final file = File(p.join(directory.path,
+            '${const Uuid().v4()}${extension.isEmpty ? '.jpg' : extension}'));
+        extraFiles.add(file);
+        await file.writeAsBytes(extraBytes[i], flush: true);
+      }
       await db.transaction((txn) async {
         if (plantId == null) {
           await txn.insert('personal_plants', {
@@ -261,6 +301,15 @@ class GameStore {
           'notes': notes.trim(),
           'reward_xp': reward,
         });
+        for (var i = 0; i < extraFiles.length; i++) {
+          await txn.insert('observation_photos', {
+            'id': const Uuid().v4(),
+            'observation_id': id,
+            'image_path': extraFiles[i].path,
+            'image_hash': extraHashes[i],
+            'created_at': now.toUtc().toIso8601String(),
+          });
+        }
         if (effectiveSpeciesId != null) {
           if (first)
             await txn.insert('discoveries', {
@@ -296,7 +345,9 @@ class GameStore {
         }
       });
     } catch (_) {
-      if (await image.exists()) await image.delete();
+      for (final file in [image, ...extraFiles]) {
+        if (await file.exists()) await file.delete();
+      }
       rethrow;
     }
     return SaveResult(
@@ -307,7 +358,8 @@ class GameStore {
             status: effectiveSpeciesId == null ? 'unknown' : 'user_selected',
             plantId: targetPlantId,
             speciesId: effectiveSpeciesId,
-            notes: notes.trim()),
+            notes: notes.trim(),
+            extraImagePaths: extraFiles.map((file) => file.path).toList()),
         xpEarned: reward,
         firstDiscovery: first,
         duplicateImage: false);

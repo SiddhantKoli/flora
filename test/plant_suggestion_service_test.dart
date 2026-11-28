@@ -23,12 +23,17 @@ void main() {
     final directory =
         await Directory.systemTemp.createTemp('flora-suggestion-test-');
     final photo = File('${directory.path}/photo.jpg');
-    await photo.writeAsBytes([0xff, 0xd8, 0xff, 0xd9]);
+    await photo
+        .writeAsBytes([0xff, 0xd8, ...List<int>.filled(110, 0), 0xff, 0xd9]);
+    final second = File('${directory.path}/second.jpg');
+    await second
+        .writeAsBytes([0xff, 0xd8, ...List<int>.filled(110, 1), 0xff, 0xd9]);
     final pending = server.first.then((request) async {
       expect(request.uri.path, '/identify');
       expect(request.method, 'POST');
       expect(request.headers.contentType?.mimeType, 'multipart/form-data');
-      await request.drain<void>();
+      final body = await latin1.decoder.bind(request).join();
+      expect(RegExp('name="image"').allMatches(body).length, 2);
       request.response.headers.contentType = ContentType.json;
       request.response.write(jsonEncode({
         'results': [
@@ -45,7 +50,7 @@ void main() {
     try {
       final service =
           PlantSuggestionService(endpoint: 'http://localhost:${server.port}');
-      final results = await service.suggest(photo.path);
+      final results = await service.suggest([photo.path, second.path]);
       await pending;
       expect(results.single.scientificName, 'Monstera deliciosa');
       expect(results.single.score, 0.91);

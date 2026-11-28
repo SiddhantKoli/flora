@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
@@ -46,7 +47,7 @@ class PlantSuggestionService {
 
   bool get isConfigured => endpoint.trim().isNotEmpty;
 
-  Future<List<PlantSuggestion>> suggest(String originalPhotoPath) async {
+  Future<List<PlantSuggestion>> suggest(List<String> originalPhotoPaths) async {
     if (!isConfigured) {
       throw const PlantSuggestionException(
           'Plant suggestions are not connected yet. You can still name this plant yourself or save it as unknown.');
@@ -62,9 +63,21 @@ class PlantSuggestionService {
           'The plant suggestion service is not configured correctly.');
     }
     try {
-      final request = http.MultipartRequest('POST', uri)
-        ..files
-            .add(await http.MultipartFile.fromPath('image', originalPhotoPath));
+      if (originalPhotoPaths.isEmpty || originalPhotoPaths.length > 5) {
+        throw const PlantSuggestionException(
+            'Choose between one and five photos of the same plant.');
+      }
+      final files = originalPhotoPaths.map(File.new).toList();
+      final sizes = await Future.wait(files.map((file) => file.length()));
+      if (sizes.any((size) => size < 100 || size > 10 * 1024 * 1024) ||
+          sizes.fold<int>(0, (sum, size) => sum + size) > 25 * 1024 * 1024) {
+        throw const PlantSuggestionException(
+            'These photos are too large for suggestions. Try fewer views. Your photos are still here.');
+      }
+      final request = http.MultipartRequest('POST', uri);
+      for (final path in originalPhotoPaths) {
+        request.files.add(await http.MultipartFile.fromPath('image', path));
+      }
       final streamed =
           await request.send().timeout(const Duration(seconds: 35));
       final response = await http.Response.fromStream(streamed)
@@ -75,7 +88,7 @@ class PlantSuggestionService {
       }
       if (response.statusCode == 429) {
         throw const PlantSuggestionException(
-            'The free daily suggestion limit has been reached. You can still add this plant manually.');
+            'Suggestions are busy or the free limit was reached. Wait a little, or name the plant yourself.');
       }
       if (response.statusCode != 200) {
         throw const PlantSuggestionException(

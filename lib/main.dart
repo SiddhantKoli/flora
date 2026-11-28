@@ -475,6 +475,7 @@ class ReviewPage extends StatefulWidget {
 
 class _ReviewPageState extends State<ReviewPage> {
   late CapturedPlantPhoto photo;
+  final List<CapturedPlantPhoto> extraPhotos = [];
   String? selectedId;
   bool showOriginal = false;
   bool saving = false;
@@ -515,6 +516,8 @@ class _ReviewPageState extends State<ReviewPage> {
     try {
       final result = await GameStore.instance.saveObservation(
           source: File(showOriginal ? photo.originalPath : photo.displayPath),
+          extraSources:
+              extraPhotos.map((item) => File(item.displayPath)).toList(),
           plantId: widget.existingPlant?.id,
           speciesId: widget.existingPlant?.speciesId ?? speciesId,
           customName:
@@ -561,6 +564,38 @@ class _ReviewPageState extends State<ReviewPage> {
     });
   }
 
+  Future<void> addAnotherView() async {
+    if (saving || suggestionLoading || extraPhotos.length >= 4) return;
+    final next = await Navigator.of(context).push<CapturedPlantPhoto>(
+        MaterialPageRoute(
+            builder: (cameraContext) => AddPlantCameraScreen(
+                initialLookId: 'natural',
+                onPhotoReady: (captured) =>
+                    Navigator.pop(cameraContext, captured))));
+    if (next == null || !mounted) return;
+    setState(() {
+      extraPhotos.add(next);
+      _clearSuggestionsForChangedPhotos();
+    });
+  }
+
+  void removeView(int index) => setState(() {
+        extraPhotos.removeAt(index);
+        _clearSuggestionsForChangedPhotos();
+      });
+
+  void _clearSuggestionsForChangedPhotos() {
+    photoEpoch++;
+    suggestions = const [];
+    suggestionError = null;
+    suggestionLoading = false;
+    if (chosenSuggestion != null) {
+      selectedId = null;
+      customName.clear();
+      chosenSuggestion = null;
+    }
+  }
+
   Future<void> findSuggestions() async {
     if (suggestionLoading) return;
     final epoch = photoEpoch;
@@ -570,7 +605,10 @@ class _ReviewPageState extends State<ReviewPage> {
       suggestions = const [];
     });
     try {
-      final found = await suggestionService.suggest(photo.originalPath);
+      final found = await suggestionService.suggest([
+        photo.originalPath,
+        ...extraPhotos.map((item) => item.originalPath),
+      ]);
       if (!mounted || epoch != photoEpoch) return;
       setState(() {
         suggestions = found;
@@ -643,6 +681,51 @@ class _ReviewPageState extends State<ReviewPage> {
                           height: 285,
                           child: Center(
                               child: Text('Photo preview unavailable'))))),
+              const SizedBox(height: 10),
+              Text('${extraPhotos.length + 1} of 5 views · Same plant only',
+                  style: FloraType.caption),
+              if (extraPhotos.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                    height: 88,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: extraPhotos.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) => Stack(children: [
+                        ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                                File(extraPhotos[index].displayPath),
+                                width: 88,
+                                height: 88,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const SizedBox(
+                                    width: 88,
+                                    height: 88,
+                                    child: Icon(Icons.broken_image_outlined)))),
+                        Positioned(
+                            right: 0,
+                            top: 0,
+                            child: IconButton.filledTonal(
+                              tooltip: 'Remove photo ${index + 2}',
+                              icon: const Icon(Icons.close_rounded, size: 17),
+                              onPressed: saving || suggestionLoading
+                                  ? null
+                                  : () => removeView(index),
+                              constraints: const BoxConstraints(
+                                  minWidth: 38, minHeight: 38),
+                            )),
+                      ]),
+                    )),
+              ],
+              const SizedBox(height: 8),
+              if (extraPhotos.length < 4)
+                OutlinedButton.icon(
+                    onPressed:
+                        saving || suggestionLoading ? null : addAnotherView,
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                    label: const Text('Add another view')),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                   onPressed: saving ? null : retake,
@@ -714,7 +797,7 @@ class _ReviewPageState extends State<ReviewPage> {
                                 style: FloraType.title.copyWith(fontSize: 21)),
                             const SizedBox(height: 6),
                             const Text(
-                                'Only if you tap below, FLORA sends the original photo to Pl@ntNet for suggestions. Your journal copy stays on this phone.',
+                                'Only if you tap below, FLORA sends the original, unfiltered views to Pl@ntNet for suggestions. Your journal copies stay on this phone.',
                                 style: FloraType.body),
                             const SizedBox(height: 12),
                             FilledButton.icon(

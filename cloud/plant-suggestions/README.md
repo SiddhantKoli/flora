@@ -7,7 +7,7 @@ Worker secret is configured.
 
 This Cloudflare Worker keeps the Pl@ntNet API key off the phone. FLORA sends a
 camera capture only after the user taps **Find plant suggestions**. The Worker
-forwards the photo to Pl@ntNet, returns up to five names and scores, and does
+forwards one to five original photos of the same plant to Pl@ntNet, returns up to five names and scores, and does
 not save the image. The journal stays on the phone.
 
 Pl@ntNet currently advertises [87,000+ identifiable species and a free plan of
@@ -38,7 +38,8 @@ of Git.
 
 - A photo is uploaded only when the user requests suggestions. The unfiltered
   original capture is used so creative camera looks do not alter the model input.
-- The Worker accepts JPEG or PNG files up to 10 MB, does not persist them, and
+- The Worker accepts one to five JPEG or PNG files, each up to 10 MB and 25 MB
+  total, does not persist them, and
   returns only names, family, score, and model version. Pl@ntNet says uploaded
   photos are used in memory for identification and not stored.
 - The public endpoint has approximate per-IP and global request limits to slow
