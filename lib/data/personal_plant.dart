@@ -1,4 +1,5 @@
 import 'observation.dart';
+import 'plant_pin.dart';
 import 'species.dart';
 
 /// A particular plant the user follows. Visits are dated observations.
@@ -11,6 +12,7 @@ class PersonalPlant {
     this.customName = '',
     this.nickname = '',
     this.placeLabel = '',
+    this.pin,
   });
 
   final String id;
@@ -19,6 +21,7 @@ class PersonalPlant {
   final String customName;
   final String nickname;
   final String placeLabel;
+  final PlantPin? pin;
   final List<Observation> visits;
 
   String get plantLabel {
@@ -46,6 +49,8 @@ class PersonalPlant {
     String? customName,
     String? nickname,
     String? placeLabel,
+    PlantPin? pin,
+    bool clearPin = false,
     List<Observation>? visits,
   }) =>
       PersonalPlant(
@@ -55,6 +60,7 @@ class PersonalPlant {
         customName: customName ?? this.customName,
         nickname: nickname ?? this.nickname,
         placeLabel: placeLabel ?? this.placeLabel,
+        pin: clearPin ? null : pin ?? this.pin,
         visits: visits ?? this.visits,
       );
 
@@ -67,6 +73,10 @@ class PersonalPlant {
         customName: row['custom_name'] as String? ?? '',
         nickname: row['nickname'] as String? ?? '',
         placeLabel: row['place_label'] as String? ?? '',
+        pin: row['location_lat'] is num && row['location_lon'] is num
+            ? PlantPin((row['location_lat'] as num).toDouble(),
+                (row['location_lon'] as num).toDouble())
+            : null,
         visits: visits,
       );
 }

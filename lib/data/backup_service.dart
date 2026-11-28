@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 
 import 'game_store.dart';
 import 'app_preferences.dart';
+import 'plant_pin.dart';
 import 'species.dart';
 
 class BackupPreview {
@@ -62,7 +63,7 @@ class BackupService {
     }
     final backup = {
       'format': 'flora-journal',
-      'version': 3,
+      'version': 4,
       'exported_at': DateTime.now().toUtc().toIso8601String(),
       'plants': [
         for (final row in plants)
@@ -73,6 +74,8 @@ class BackupService {
             'custom_name': row['custom_name'],
             'nickname': row['nickname'],
             'place_label': row['place_label'],
+            'location_lat': row['location_lat'],
+            'location_lon': row['location_lon'],
           }
       ],
       'observations': entries,
@@ -104,10 +107,12 @@ class BackupService {
 
   BackupPreview inspect(Uint8List bytes) {
     final data = _decode(bytes);
-    final isV2 = data['version'] == 2 || data['version'] == 3;
-    if (data['version'] == 3) _preferences(data['preferences']);
+    final hasPlants = data['version'] != 1;
+    if (data['version'] == 3 || data['version'] == 4) {
+      _preferences(data['preferences']);
+    }
     final plantIds = <String>{};
-    if (isV2) {
+    if (hasPlants) {
       for (final entry in _list(data, 'plants')) {
         final plant = _map(entry);
         final id = _string(plant, 'id');
@@ -125,6 +130,7 @@ class BackupService {
             _string(plant, 'place_label').length > 80) {
           throw const FormatException('A plant label is too long.');
         }
+        if (data['version'] == 4) _pin(plant);
       }
     }
     var count = 0;
@@ -136,7 +142,7 @@ class BackupService {
       if (!visitIds.add(_string(row, 'id'))) {
         throw const FormatException('Duplicate visit in backup.');
       }
-      if (isV2 && !plantIds.contains(_string(row, 'plant_id'))) {
+      if (hasPlants && !plantIds.contains(_string(row, 'plant_id'))) {
         throw const FormatException('A visit has no matching plant.');
       }
       final primary = _photoBytes(row['photo'], hashes);
@@ -173,8 +179,8 @@ class BackupService {
       _date(item, 'claimed_at');
     }
     return BackupPreview(_list(data, 'observations').length, count,
-        isV2 ? plantIds.length : visitIds.length,
-        includesPreferences: data['version'] == 3);
+        hasPlants ? plantIds.length : visitIds.length,
+        includesPreferences: data['version'] == 3 || data['version'] == 4);
   }
 
   Future<BackupPreview> restore(Uint8List bytes) async {
@@ -192,7 +198,7 @@ class BackupService {
     AppPreferences? previousPreferences;
     var preferencesWritten = false;
     try {
-      if (data['version'] == 2 || data['version'] == 3) {
+      if (data['version'] != 1) {
         for (final entry in _list(data, 'plants')) {
           final row = _map(entry);
           newPlants.add({
@@ -202,6 +208,8 @@ class BackupService {
             'custom_name': _string(row, 'custom_name'),
             'nickname': _string(row, 'nickname'),
             'place_label': _string(row, 'place_label'),
+            'location_lat': data['version'] == 4 ? row['location_lat'] : null,
+            'location_lon': data['version'] == 4 ? row['location_lon'] : null,
           });
         }
       }
@@ -218,6 +226,8 @@ class BackupService {
             'custom_name': '',
             'nickname': '',
             'place_label': '',
+            'location_lat': null,
+            'location_lon': null,
           });
         }
         final primaryBytes = _photoBytes(row['photo'], null);
@@ -254,7 +264,7 @@ class BackupService {
           await db.query('observations', columns: ['image_path']);
       final oldPhotos =
           await db.query('observation_photos', columns: ['image_path']);
-      if (data['version'] == 3) {
+      if (data['version'] == 3 || data['version'] == 4) {
         previousPreferences = await AppPreferencesStore.instance.load();
         await AppPreferencesStore.instance
             .save(_preferences(data['preferences']));
@@ -327,7 +337,8 @@ class BackupService {
     if (data['format'] != 'flora-journal' ||
         (data['version'] != 1 &&
             data['version'] != 2 &&
-            data['version'] != 3)) {
+            data['version'] != 3 &&
+            data['version'] != 4)) {
       throw const FormatException('This is not a supported FLORA backup.');
     }
     return data;
@@ -355,6 +366,25 @@ class BackupService {
       throw const FormatException('Invalid profile preferences in backup.');
     }
     return AppPreferences.fromJson(row);
+  }
+
+  PlantPin? _pin(Map<String, dynamic> row) {
+    final lat = row['location_lat'];
+    final lon = row['location_lon'];
+    if (lat == null && lon == null) return null;
+    if (lat is! num || lon is! num) {
+      throw const FormatException('Invalid location in backup.');
+    }
+    try {
+      final pin = PlantPin.approximate(lat.toDouble(), lon.toDouble());
+      if (pin.latitude != lat.toDouble() || pin.longitude != lon.toDouble()) {
+        throw const FormatException(
+            'Location is too precise for a FLORA backup.');
+      }
+      return pin;
+    } on ArgumentError {
+      throw const FormatException('Invalid location in backup.');
+    }
   }
 
   List<dynamic> _list(Map<String, dynamic> row, String key) {

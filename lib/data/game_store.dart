@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import 'game_rules.dart';
 import 'observation.dart';
 import 'personal_plant.dart';
+import 'plant_pin.dart';
 import 'species.dart';
 
 class SaveResult {
@@ -61,9 +62,9 @@ class GameStore {
     if (_database != null) return _database!;
     final file = p.join(await getDatabasesPath(), 'flora.db');
     return _database =
-        await openDatabase(file, version: 3, onCreate: (db, _) async {
+        await openDatabase(file, version: 4, onCreate: (db, _) async {
       await db.execute(
-          'CREATE TABLE personal_plants (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, species_id TEXT, custom_name TEXT NOT NULL DEFAULT "", nickname TEXT NOT NULL DEFAULT "", place_label TEXT NOT NULL DEFAULT "")');
+          'CREATE TABLE personal_plants (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, species_id TEXT, custom_name TEXT NOT NULL DEFAULT "", nickname TEXT NOT NULL DEFAULT "", place_label TEXT NOT NULL DEFAULT "", location_lat REAL, location_lon REAL)');
       await db.execute(
           'CREATE TABLE observations (id TEXT PRIMARY KEY, plant_id TEXT, image_path TEXT NOT NULL, image_hash TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, local_day TEXT NOT NULL, local_week TEXT NOT NULL, species_id TEXT, status TEXT NOT NULL, notes TEXT NOT NULL DEFAULT "", reward_xp INTEGER NOT NULL DEFAULT 0)');
       await db.execute(
@@ -100,6 +101,12 @@ class GameStore {
           await db.update('observations', {'plant_id': plantId},
               where: 'id = ?', whereArgs: [visit['id']]);
         }
+      }
+      if (oldVersion < 4) {
+        await db.execute(
+            'ALTER TABLE personal_plants ADD COLUMN location_lat REAL');
+        await db.execute(
+            'ALTER TABLE personal_plants ADD COLUMN location_lon REAL');
       }
     });
   }
@@ -178,6 +185,7 @@ class GameStore {
       String customName = '',
       String nickname = '',
       String placeLabel = '',
+      PlantPin? pin,
       String notes = ''}) async {
     if (speciesId != null && speciesById(speciesId) == null)
       throw ArgumentError.value(speciesId, 'speciesId');
@@ -263,6 +271,8 @@ class GameStore {
             'custom_name': speciesId == null ? customName.trim() : '',
             'nickname': nickname.trim(),
             'place_label': placeLabel.trim(),
+            'location_lat': pin?.latitude,
+            'location_lon': pin?.longitude,
           });
         } else {
           final plantRows = await txn.query('personal_plants',
@@ -499,6 +509,19 @@ class GameStore {
         customName: customName,
         nickname: nickname,
         placeLabel: placeLabel));
+  }
+
+  Future<void> updatePlantPin(String plantId, PlantPin? pin) async {
+    final db = await database;
+    final count = await db.update(
+        'personal_plants',
+        {
+          'location_lat': pin?.latitude,
+          'location_lon': pin?.longitude,
+        },
+        where: 'id = ?',
+        whereArgs: [plantId]);
+    if (count == 0) throw StateError('Plant no longer exists.');
   }
 
   Future<void> _writePlant(Transaction txn, String plantId,

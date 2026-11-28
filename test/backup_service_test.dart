@@ -89,6 +89,26 @@ void main() {
         () => BackupService.instance.inspect(invalid), throwsFormatException);
   });
 
+  test('version 4 accepts approximate pins and rejects exact coordinates', () {
+    final data =
+        jsonDecode(utf8.decode(backup(v2: true))) as Map<String, dynamic>;
+    data['version'] = 4;
+    data['preferences'] = {
+      'display_name': '',
+      'avatar': 'leaf',
+      'large_text': false,
+      'reduced_motion': false,
+    };
+    final plant = (data['plants'] as List).first as Map<String, dynamic>;
+    plant['location_lat'] = 18.52;
+    plant['location_lon'] = 73.85;
+    Uint8List bytes() => Uint8List.fromList(utf8.encode(jsonEncode(data)));
+    expect(BackupService.instance.inspect(bytes()).plantCount, 1);
+    plant['location_lat'] = 18.520123;
+    expect(
+        () => BackupService.instance.inspect(bytes()), throwsFormatException);
+  });
+
   test('backup inspection rejects damaged photo bytes', () {
     expect(() => BackupService.instance.inspect(backup(damaged: true)),
         throwsFormatException);
