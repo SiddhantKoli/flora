@@ -1,4 +1,5 @@
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -49,36 +50,39 @@ export default {
       return json({ error: 'Identification is temporarily unavailable' }, 503);
     }
     const length = Number(request.headers.get('content-length'));
-    if (Number.isFinite(length) && length > MAX_IMAGE_BYTES + 10000) {
-      return json({ error: 'Photo is too large' }, 413);
+    if (Number.isFinite(length) && length > MAX_UPLOAD_BYTES + 10000) {
+      return json({ error: 'Photos are too large' }, 413);
     }
     if (!(request.headers.get('content-type') ?? '').startsWith('multipart/form-data')) {
       return json({ error: 'Expected a photo upload' }, 415);
     }
 
-    let image;
+    let images;
     try {
       const form = await request.formData();
-      image = form.get('image');
+      images = form.getAll('image');
     } catch {
       return json({ error: 'Could not read photo' }, 400);
     }
-    if (!image || typeof image.arrayBuffer !== 'function' ||
-        image.size < 100 || image.size > MAX_IMAGE_BYTES) {
-      return json({ error: 'Photo must be between 100 bytes and 10 MB' }, 400);
+    if (images.length < 1 || images.length > 5 ||
+        images.some(image => typeof image.arrayBuffer !== 'function' ||
+          image.size < 100 || image.size > MAX_IMAGE_BYTES) ||
+        images.reduce((sum, image) => sum + image.size, 0) > MAX_UPLOAD_BYTES) {
+      return json({ error: 'Use 1–5 photos, each under 10 MB and 25 MB total' }, 400);
     }
-    const signature = new Uint8Array(await image.slice(0, 8).arrayBuffer());
-    const jpeg = signature[0] === 0xff && signature[1] === 0xd8;
-    const png = signature[0] === 0x89 && signature[1] === 0x50 &&
-      signature[2] === 0x4e && signature[3] === 0x47;
-    if (!jpeg && !png) {
-      return json({ error: 'Only JPEG or PNG photos are supported' }, 415);
-    }
-
     const upstream = new FormData();
-    upstream.append('images',
-      new Blob([image], { type: jpeg ? 'image/jpeg' : 'image/png' }),
-      jpeg ? 'plant.jpg' : 'plant.png');
+    for (const [index, image] of images.entries()) {
+      const signature = new Uint8Array(await image.slice(0, 8).arrayBuffer());
+      const jpeg = signature[0] === 0xff && signature[1] === 0xd8;
+      const png = signature[0] === 0x89 && signature[1] === 0x50 &&
+        signature[2] === 0x4e && signature[3] === 0x47;
+      if (!jpeg && !png) {
+        return json({ error: 'Only JPEG or PNG photos are supported' }, 415);
+      }
+      upstream.append('images',
+        new Blob([image], { type: jpeg ? 'image/jpeg' : 'image/png' }),
+        `plant-${index + 1}.${jpeg ? 'jpg' : 'png'}`);
+    }
     const target = new URL('https://my-api.plantnet.org/v2/identify/all');
     target.searchParams.set('api-key', env.PLANTNET_API_KEY);
     target.searchParams.set('nb-results', '5');

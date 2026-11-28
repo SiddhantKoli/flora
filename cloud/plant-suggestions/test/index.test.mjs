@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { normalizeResult } from '../src/index.mjs';
 
-function photoRequest() {
-  const bytes = new Uint8Array(200);
-  bytes[0] = 0xff;
-  bytes[1] = 0xd8;
+function photoRequest(count = 1) {
   const body = new FormData();
-  body.append('image', new Blob([bytes], { type: 'image/jpeg' }), 'capture.jpg');
+  for (let i = 0; i < count; i++) {
+    const bytes = new Uint8Array(200);
+    bytes[0] = 0xff;
+    bytes[1] = 0xd8;
+    bytes[2] = i;
+    body.append('image', new Blob([bytes], { type: 'image/jpeg' }), `capture-${i}.jpg`);
+  }
   return new Request('https://flora.example/identify', { method: 'POST', body });
 }
 
@@ -46,6 +49,7 @@ test('forwards photo and returns only ranked names and scores', async () => {
       assert.equal(url.searchParams.get('api-key'), 'test-secret');
       const submitted = options.body.get('images');
       assert.equal(submitted.type, 'image/jpeg');
+      assert.equal(options.body.getAll('images').length, 2);
       return Response.json({
         version: 'test-model',
         results: [{ score: .91, species: {
@@ -55,7 +59,7 @@ test('forwards photo and returns only ranked names and scores', async () => {
         } }],
       });
     };
-    const response = await worker.fetch(photoRequest(), {
+    const response = await worker.fetch(photoRequest(2), {
       PLANTNET_API_KEY: 'test-secret',
       ...limits(),
     });
@@ -67,6 +71,13 @@ test('forwards photo and returns only ranked names and scores', async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('rejects more than five views', async () => {
+  const response = await worker.fetch(photoRequest(6), {
+    PLANTNET_API_KEY: 'test-secret', ...limits(),
+  });
+  assert.equal(response.status, 400);
 });
 
 test('rejects a file that is not a photo', async () => {
