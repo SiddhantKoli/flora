@@ -31,6 +31,7 @@ class _AddPlantCameraScreenState extends State<AddPlantCameraScreen>
   String? _errorMessage;
   bool _starting = false;
   bool _busy = false;
+  bool _flash = false;
   late CameraLook _look = lookById(widget.initialLookId);
   AppPreferences _feedback = const AppPreferences();
 
@@ -135,6 +136,12 @@ class _AddPlantCameraScreenState extends State<AddPlantCameraScreen>
       return;
     }
     setState(() => _busy = true);
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      setState(() => _flash = true);
+      Future.delayed(const Duration(milliseconds: 150), () {
+        if (mounted) setState(() => _flash = false);
+      });
+    }
     if (_feedback.haptics) HapticFeedback.mediumImpact();
     if (_feedback.cameraSound) SystemSound.play(SystemSoundType.click);
     try {
@@ -169,17 +176,14 @@ class _AddPlantCameraScreenState extends State<AddPlantCameraScreen>
         ready: _controller?.value.isInitialized == true && !_busy,
         busy: _busy,
         lookName: _look.name,
+        selectedLookId: _look.id,
+        onSelectLook: _setLook,
+        flash: _flash,
         onCapture: _capture,
         onFlip: _flipCamera,
         onBack: () => Navigator.maybePop(context),
         onSettings: _showLookSelector,
-        onNextLook: _nextLook,
       );
-
-  void _nextLook() {
-    final i = kCameraLooks.indexWhere((look) => look.id == _look.id);
-    _setLook(kCameraLooks[(i + 1) % kCameraLooks.length]);
-  }
 
   Future<void> _flipCamera() async {
     if (_busy || _starting) return;

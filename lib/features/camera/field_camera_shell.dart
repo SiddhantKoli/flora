@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../ui/flora_design.dart';
+import 'camera_look.dart';
 
 class FieldCameraShell extends StatelessWidget {
   const FieldCameraShell(
@@ -13,20 +14,24 @@ class FieldCameraShell extends StatelessWidget {
       required this.ready,
       required this.busy,
       required this.lookName,
+      required this.selectedLookId,
+      required this.onSelectLook,
+      required this.flash,
       required this.onCapture,
       required this.onFlip,
       required this.onBack,
-      required this.onSettings,
-      required this.onNextLook});
+      required this.onSettings});
   final Widget preview;
   final bool ready;
   final bool busy;
   final String lookName;
+  final String selectedLookId;
+  final ValueChanged<CameraLook> onSelectLook;
+  final bool flash;
   final VoidCallback onCapture;
   final VoidCallback onFlip;
   final VoidCallback onBack;
   final VoidCallback onSettings;
-  final VoidCallback onNextLook;
 
   static const cameraBg = Color(0xFF081718);
 
@@ -128,52 +133,59 @@ class FieldCameraShell extends StatelessWidget {
                                               fit: StackFit.expand,
                                               children: [
                                                 preview,
+                                                IgnorePointer(
+                                                    child: AnimatedOpacity(
+                                                        opacity:
+                                                            flash ? .52 : 0,
+                                                        duration: reduceMotion
+                                                            ? Duration.zero
+                                                            : const Duration(
+                                                                milliseconds:
+                                                                    110),
+                                                        child: const ColoredBox(
+                                                            color:
+                                                                Colors.white))),
                                                 const IgnorePointer(
                                                     child: CustomPaint(
                                                         painter:
                                                             _ViewfinderPainter())),
                                               ]))),
                                   const SizedBox(height: 16),
-                                  Material(
-                                      color: const Color(0xFF173133),
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: InkWell(
-                                          onTap: onNextLook,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 14,
-                                                      vertical: 13),
-                                              child: Row(children: [
-                                                const Icon(
-                                                    Icons
-                                                        .filter_vintage_outlined,
-                                                    color: FloraPalette.mint,
-                                                    size: 21),
-                                                const SizedBox(width: 10),
-                                                Expanded(
-                                                    child: Text(lookName,
-                                                        style: FloraType.body
-                                                            .copyWith(
-                                                                color: Colors
-                                                                    .white,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w800))),
-                                                Text('Change look',
-                                                    style: FloraType.caption
-                                                        .copyWith(
-                                                            color: const Color(
-                                                                0xFFB4C8C4))),
-                                                const SizedBox(width: 4),
-                                                const Icon(
-                                                    Icons
-                                                        .arrow_forward_ios_rounded,
-                                                    color: Colors.white,
-                                                    size: 14),
-                                              ])))),
+                                  Text('LOOK / $lookName',
+                                      style: FloraType.caption
+                                          .copyWith(color: Colors.white)),
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                      height: 46,
+                                      child: ListView.separated(
+                                        scrollDirection: Axis.horizontal,
+                                        itemCount: kCameraLooks.length,
+                                        separatorBuilder: (_, __) =>
+                                            const SizedBox(width: 8),
+                                        itemBuilder: (context, index) {
+                                          final look = kCameraLooks[index];
+                                          final active =
+                                              look.id == selectedLookId;
+                                          return ChoiceChip(
+                                            label: Text(look.name),
+                                            selected: active,
+                                            onSelected: (_) =>
+                                                onSelectLook(look),
+                                            backgroundColor:
+                                                const Color(0xFF173133),
+                                            selectedColor: FloraPalette.mint,
+                                            labelStyle: TextStyle(
+                                                color: active
+                                                    ? FloraPalette.ink
+                                                    : Colors.white,
+                                                fontWeight: FontWeight.w700),
+                                            side: BorderSide(
+                                                color: active
+                                                    ? FloraPalette.mint
+                                                    : const Color(0xFF54716D)),
+                                          );
+                                        },
+                                      )),
                                   const SizedBox(height: 18),
                                   Row(
                                       mainAxisAlignment:

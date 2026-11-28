@@ -664,12 +664,20 @@ class _ReviewPageState extends State<ReviewPage> {
               ],
               if (photo.hasLook) ...[
                 Text(
-                    'Look: ${lookById(photo.lookId).name}. ${showOriginal ? 'The original photo is selected for saving.' : 'The edited copy is selected for saving.'}',
-                    style: const TextStyle(color: FloraPalette.muted)),
-                SwitchListTile(
-                    title: const Text('Save original photo instead'),
-                    value: showOriginal,
-                    onChanged: (value) => setState(() => showOriginal = value)),
+                    'Compare with the natural photo. Your choice is the one saved.',
+                    style: FloraType.body.copyWith(color: FloraPalette.muted)),
+                const SizedBox(height: 9),
+                Wrap(spacing: 8, children: [
+                  ChoiceChip(
+                      label: Text(lookById(photo.lookId).name),
+                      selected: !showOriginal,
+                      onSelected: (_) => setState(() => showOriginal = false)),
+                  ChoiceChip(
+                      label: const Text('Original'),
+                      selected: showOriginal,
+                      onSelected: (_) => setState(() => showOriginal = true)),
+                ]),
+                const SizedBox(height: 8),
               ],
               if (widget.existingPlant != null) ...[
                 Text(widget.existingPlant!.displayName,
