@@ -27,7 +27,7 @@ class PlantPinService {
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
       throw const PlantPinException(
-          'Location was not allowed. Your plant can still be saved without a pin.');
+          'Location was not allowed. You can continue without a pin.');
     }
     try {
       final position = await Geolocator.getCurrentPosition(
@@ -40,13 +40,18 @@ class PlantPinService {
           'Could not get a location yet. Try outside or save without a pin.');
     } catch (_) {
       throw const PlantPinException(
-          'Could not get a location. Your plant can still be saved without a pin.');
+          'Could not get a location. You can continue without a pin.');
     }
   }
 
   Future<void> openMap(PlantPin pin) async {
-    if (!await launchUrl(pin.mapUri, mode: LaunchMode.externalApplication)) {
-      throw const PlantPinException('Could not open a map on this phone.');
+    try {
+      if (await launchUrl(pin.mapUri, mode: LaunchMode.externalApplication)) {
+        return;
+      }
+    } catch (_) {
+      // The map app may be missing or unable to handle the link.
     }
+    throw const PlantPinException('Could not open a map on this phone.');
   }
 }
