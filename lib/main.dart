@@ -8,11 +8,13 @@ import 'data/app_preferences.dart';
 import 'data/game_store.dart';
 import 'data/observation.dart';
 import 'data/personal_plant.dart';
+import 'data/plant_pin.dart';
 import 'data/species.dart';
 import 'features/camera/add_plant_camera_screen.dart';
 import 'features/camera/camera_look.dart';
 import 'features/identification/plant_suggestion_service.dart';
 import 'features/journal/personal_journal_page.dart';
+import 'features/location/plant_pin_service.dart';
 import 'features/onboarding/first_plant_guide.dart';
 import 'features/plantdex/explore_page.dart';
 import 'features/quests/progress_page.dart';
@@ -491,6 +493,9 @@ class _ReviewPageState extends State<ReviewPage> {
   final customName = TextEditingController();
   final nickname = TextEditingController();
   final placeLabel = TextEditingController();
+  PlantPin? pin;
+  bool pinLoading = false;
+  String? pinError;
 
   @override
   void initState() {
@@ -524,6 +529,7 @@ class _ReviewPageState extends State<ReviewPage> {
               widget.existingPlant == null && !asUnknown ? customName.text : '',
           nickname: widget.existingPlant == null ? nickname.text : '',
           placeLabel: widget.existingPlant == null ? placeLabel.text : '',
+          pin: widget.existingPlant == null ? pin : null,
           notes: notes.text);
       if (result.duplicateImage) {
         if (mounted) {
@@ -593,6 +599,26 @@ class _ReviewPageState extends State<ReviewPage> {
       selectedId = null;
       customName.clear();
       chosenSuggestion = null;
+    }
+  }
+
+  Future<void> addPin() async {
+    if (pinLoading) return;
+    setState(() {
+      pinLoading = true;
+      pinError = null;
+    });
+    try {
+      final next = await const PlantPinService().captureApproximatePin();
+      if (mounted) setState(() => pin = next);
+    } on PlantPinException catch (error) {
+      if (mounted) setState(() => pinError = error.message);
+    } catch (_) {
+      if (mounted)
+        setState(
+            () => pinError = 'Could not add a pin. You can save without it.');
+    } finally {
+      if (mounted) setState(() => pinLoading = false);
     }
   }
 
@@ -912,8 +938,33 @@ class _ReviewPageState extends State<ReviewPage> {
                         hintText: 'School garden')),
                 const SizedBox(height: 4),
                 const Text(
-                    'Place is a note you write. FLORA does not record GPS here.',
+                    'The place note is yours to write. A location pin is optional.',
                     style: TextStyle(color: FloraPalette.muted, fontSize: 13)),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                    onPressed: pinLoading ? null : addPin,
+                    icon: pinLoading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.add_location_alt_outlined),
+                    label: Text(pin == null
+                        ? 'Add approximate pin'
+                        : 'Update approximate pin')),
+                if (pin != null) ...[
+                  Text(pin!.label, style: FloraType.caption),
+                  TextButton.icon(
+                      onPressed: () => setState(() => pin = null),
+                      icon: const Icon(Icons.close_rounded),
+                      label: const Text('Remove pin')),
+                ],
+                const Text(
+                    'Location is requested only if you tap above. FLORA saves a rounded area on this phone; it is not sent for plant suggestions.',
+                    style: TextStyle(color: FloraPalette.muted, fontSize: 13)),
+                if (pinError != null)
+                  Text(pinError!,
+                      style: const TextStyle(color: FloraPalette.coral)),
                 const SizedBox(height: 14),
               ],
               const SizedBox(height: 16),
@@ -938,7 +989,8 @@ class _ReviewPageState extends State<ReviewPage> {
                   onPressed: (widget.existingPlant == null &&
                               selectedId == null &&
                               customName.text.trim().isEmpty) ||
-                          saving
+                          saving ||
+                          pinLoading
                       ? null
                       : () =>
                           save(widget.existingPlant?.speciesId ?? selectedId),

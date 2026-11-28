@@ -145,13 +145,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   leading: Icon(Icons.lock_outline_rounded),
                   title: Text('Stored on this phone'),
                   subtitle: Text(
-                      'Your journal photos, names, notes, and progress stay in local app storage. If you request plant suggestions, that one original photo is sent to Pl@ntNet through FLORA’s proxy. There is no account or cloud journal sync. Uninstalling can remove local data.')),
+                      'Your journal photos, names, notes, approximate pins, and progress stay in local app storage. If you request plant suggestions, up to five original photos are sent to Pl@ntNet through FLORA’s proxy; pins are not sent. There is no account or cloud journal sync. Uninstalling can remove local data.')),
               const ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.location_off_outlined),
-                  title: Text('Place notes'),
+                  leading: Icon(Icons.location_on_outlined),
+                  title: Text('Optional location pin'),
                   subtitle: Text(
-                      'Places are labels you type. FLORA does not record GPS for plant visits.')),
+                      'Place labels are typed by you. FLORA asks for approximate location only if you tap Add pin. It stores a rounded area with your plant and includes it in exported backups. Opening a map sends that rounded area to the map app. You can remove a pin from the plant page.')),
               const Divider(height: 42, color: FloraPalette.line),
               const _Heading('Your data'),
               OutlinedButton.icon(

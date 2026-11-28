@@ -9,6 +9,7 @@ import '../../data/personal_plant.dart';
 import '../../data/species.dart';
 import '../../ui/flora_design.dart';
 import 'journal_calendar_page.dart';
+import '../location/plant_pin_service.dart';
 
 class PersonalJournalPage extends StatefulWidget {
   const PersonalJournalPage(
@@ -285,6 +286,8 @@ class PersonalPlantPage extends StatefulWidget {
 class _PersonalPlantPageState extends State<PersonalPlantPage> {
   PersonalPlant? plant;
   bool loading = true;
+  bool pinBusy = false;
+  String? pinError;
 
   @override
   void initState() {
@@ -300,6 +303,38 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
         plant = next;
         loading = false;
       });
+  }
+
+  Future<void> changePin({required bool remove}) async {
+    if (pinBusy) return;
+    setState(() {
+      pinBusy = true;
+      pinError = null;
+    });
+    try {
+      final pin =
+          remove ? null : await const PlantPinService().captureApproximatePin();
+      await GameStore.instance.updatePlantPin(widget.plantId, pin);
+      await widget.onChanged();
+      await reload();
+    } on PlantPinException catch (error) {
+      if (mounted) setState(() => pinError = error.message);
+    } catch (_) {
+      if (mounted)
+        setState(() => pinError = 'Could not update the pin. Try again.');
+    } finally {
+      if (mounted) setState(() => pinBusy = false);
+    }
+  }
+
+  Future<void> openPin() async {
+    final pin = plant?.pin;
+    if (pin == null) return;
+    try {
+      await const PlantPinService().openMap(pin);
+    } on PlantPinException catch (error) {
+      if (mounted) setState(() => pinError = error.message);
+    }
   }
 
   @override
@@ -369,6 +404,39 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
                             const SizedBox(width: 4),
                             Flexible(child: Text(current.placeLabel))
                           ])),
+                    const SizedBox(height: 12),
+                    Text(
+                        current.pin == null
+                            ? 'No location pin saved'
+                            : 'Approximate pin: ${current.pin!.label}',
+                        style: const TextStyle(color: FloraPalette.muted)),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 8, runSpacing: 4, children: [
+                      OutlinedButton.icon(
+                          onPressed:
+                              pinBusy ? null : () => changePin(remove: false),
+                          icon: const Icon(Icons.add_location_alt_outlined),
+                          label: Text(current.pin == null
+                              ? 'Add approximate pin'
+                              : 'Update pin')),
+                      if (current.pin != null) ...[
+                        TextButton(
+                            onPressed: pinBusy ? null : openPin,
+                            child: const Text('Open map')),
+                        TextButton(
+                            onPressed:
+                                pinBusy ? null : () => changePin(remove: true),
+                            child: const Text('Remove pin')),
+                      ],
+                    ]),
+                    if (pinBusy) const LinearProgressIndicator(),
+                    const Text(
+                        'Location is optional. A map opens outside FLORA with the rounded area.',
+                        style:
+                            TextStyle(color: FloraPalette.muted, fontSize: 12)),
+                    if (pinError != null)
+                      Text(pinError!,
+                          style: const TextStyle(color: FloraPalette.coral)),
                     const SizedBox(height: 10),
                     Text(
                         '${current.visits.length} ${current.visits.length == 1 ? 'visit' : 'visits'} · Named by you',
@@ -629,7 +697,7 @@ class _EditPlantSheetState extends State<_EditPlantSheet> {
                     decoration: const InputDecoration(
                         labelText: 'Place note (optional)')),
                 const Text(
-                    'Place is written by you; FLORA does not record GPS.',
+                    'Place is written by you. An optional approximate pin can be managed on the plant page.',
                     style: TextStyle(color: FloraPalette.muted, fontSize: 13)),
                 if (error != null)
                   Padding(
