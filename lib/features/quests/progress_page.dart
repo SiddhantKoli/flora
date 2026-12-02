@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../data/game_rules.dart';
 import '../../data/game_store.dart';
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 
 class ProgressPage extends StatelessWidget {
   const ProgressPage(
@@ -24,14 +25,21 @@ class ProgressPage extends StatelessWidget {
     return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 36),
         children: [
-          const Text('Keep\nlooking.', style: FloraType.display),
+          Row(children: [
+            const Expanded(
+                child: Text('Little\nwins.', style: FloraType.display)),
+            const FloraPressedFlower(size: 100, angle: 10),
+          ]),
           const SizedBox(height: 10),
           Text('The little things you notice add up.',
               style: FloraType.body.copyWith(color: FloraPalette.muted)),
           const SizedBox(height: 28),
           progress,
           const SizedBox(height: 34),
-          Text('Side quests', style: FloraType.title),
+          const Row(children: [
+            Expanded(child: Text('Side quests', style: FloraType.title)),
+            FloraStamp('NO PRESSURE'),
+          ]),
           const SizedBox(height: 6),
           Text('Optional detours. Your journal is always the main thing.',
               style: FloraType.body
@@ -94,7 +102,7 @@ class _LevelPanel extends StatelessWidget {
                     children: [
                   Text('Level $level',
                       style:
-                          FloraType.caption.copyWith(color: FloraPalette.mint)),
+                          FloraType.caption.copyWith(color: FloraPalette.lime)),
                   const SizedBox(height: 6),
                   Text('$xp',
                       style: FloraType.display
@@ -106,10 +114,10 @@ class _LevelPanel extends StatelessWidget {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                    color: FloraPalette.signal,
+                    color: FloraPalette.lime,
                     borderRadius: BorderRadius.circular(16)),
                 child: const Icon(Icons.bolt_rounded,
-                    color: Colors.white, size: 32)),
+                    color: FloraPalette.ink, size: 32)),
           ]),
           const SizedBox(height: 24),
           ClipRRect(
@@ -117,7 +125,7 @@ class _LevelPanel extends StatelessWidget {
               child: LinearProgressIndicator(
                   value: xpIntoLevel(xp) / 250,
                   minHeight: 7,
-                  color: FloraPalette.coral,
+                  color: FloraPalette.lime,
                   backgroundColor: Colors.white24)),
           const SizedBox(height: 9),
           Text('${250 - xpIntoLevel(xp)} XP until Level ${level + 1}',
@@ -153,7 +161,9 @@ class _QuestRow extends StatelessWidget {
     return Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-            color: FloraPalette.surface,
+            color: icon == Icons.today_outlined
+                ? FloraPalette.lilac
+                : FloraPalette.surface,
             borderRadius: BorderRadius.circular(16)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
