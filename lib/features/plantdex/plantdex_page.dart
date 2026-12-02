@@ -86,7 +86,7 @@ class _PlantdexPageState extends State<PlantdexPage> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 14,
-                    childAspectRatio: .75,
+                    childAspectRatio: .86,
                   ),
                   itemBuilder: (context, index) {
                     final plant = personal[index];
@@ -144,9 +144,8 @@ class _PersonalCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(13),
           child: FloraPaperPhoto(
             caption: plant.displayName,
-            child: SizedBox(
-              height: 150,
-              width: double.infinity,
+            child: AspectRatio(
+              aspectRatio: 1.05,
               child: plant.latestVisit == null
                   ? const ColoredBox(
                       color: FloraPalette.mint,
