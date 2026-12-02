@@ -86,26 +86,6 @@ class FloraWashiTape extends StatelessWidget {
       );
 }
 
-class FloraPressedFlower extends StatelessWidget {
-  const FloraPressedFlower({super.key, this.size = 180, this.angle = 0});
-  final double size;
-  final double angle;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Transform.rotate(
-          angle: angle * math.pi / 180,
-          child: Image.asset(
-            'assets/images/pressed_violet_scrap.png',
-            width: size,
-            height: size,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.medium,
-          ),
-        ),
-      );
-}
-
 class FloraStamp extends StatelessWidget {
   const FloraStamp(this.label, {super.key, this.color = FloraPalette.lime});
   final String label;
