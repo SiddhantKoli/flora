@@ -361,7 +361,7 @@ class _FloraAppState extends State<FloraApp> {
             titleTextStyle: FloraType.title,
             surfaceTintColor: Colors.transparent),
         cardTheme: CardThemeData(
-            color: Colors.white,
+            color: FloraPalette.surface,
             elevation: 0,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18))),
@@ -387,7 +387,7 @@ class _FloraAppState extends State<FloraApp> {
                 minimumSize: const Size(48, 48))),
         inputDecorationTheme: InputDecorationTheme(
             filled: true,
-            fillColor: Colors.white,
+            fillColor: FloraPalette.surface,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             border: OutlineInputBorder(

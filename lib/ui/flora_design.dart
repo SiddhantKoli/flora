@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class FloraPalette {
-  static const background = Color(0xFFF8F5F8);
-  static const surface = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF241934);
-  static const night = Color(0xFF21152F);
-  static const signal = Color(0xFF6948E8);
+  static const background = Color(0xFFF5F0E6);
+  static const surface = Color(0xFFFFFCF5);
+  static const ink = Color(0xFF29251F);
+  static const night = Color(0xFF292238);
+  static const signal = Color(0xFF6846BD);
   static const coral = Color(0xFFC34D66);
-  static const mint = Color(0xFFDCF2D4);
-  static const muted = Color(0xFF62576B);
-  static const line = Color(0xFFE4DBE8);
+  static const mint = Color(0xFFE2EBD8);
+  static const muted = Color(0xFF655F59);
+  static const line = Color(0xFFDDD2C0);
   static const forest = night;
   static const lime = Color(0xFFD8F872);
-  static const blue = Color(0xFFE5E9FF);
-  static const lilac = Color(0xFFF0E7FF);
-  static const peach = Color(0xFFFFC5B6);
+  static const blue = Color(0xFFE2E8ED);
+  static const lilac = Color(0xFFECE3ED);
+  static const peach = Color(0xFFF2D4C7);
 }
 
 class FloraType {
