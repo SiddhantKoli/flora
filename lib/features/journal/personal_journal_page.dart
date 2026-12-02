@@ -347,8 +347,8 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
           if (current.latestVisit != null)
             Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                child: FloraPaperPhoto(
+                    tape: true,
                     child: AspectRatio(
                         aspectRatio: 1.1,
                         child: Image.file(File(current.latestVisit!.imagePath),
@@ -361,7 +361,7 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('FIELD RECORD', style: FloraType.caption),
+                    const FloraStamp('FIELD RECORD'),
                     const SizedBox(height: 8),
                     Text(current.displayName, style: FloraType.display),
                     if (current.nickname.isNotEmpty)
