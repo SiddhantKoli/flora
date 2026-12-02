@@ -8,6 +8,7 @@ import '../../data/personal_plant.dart';
 import '../../data/species.dart';
 import '../../ui/flora_design.dart';
 import '../../ui/flora_scrapbook.dart';
+import 'plantdex_page.dart';
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage(
@@ -26,19 +27,20 @@ class ExplorePage extends StatefulWidget {
 }
 
 class _ExplorePageState extends State<ExplorePage> {
-  String search = '';
-  bool seenOnly = false;
+  void openPlantdex() => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => PlantdexPage(
+            state: widget.state,
+            onAddPlant: widget.onAddPlant,
+            onOpenPlant: widget.onOpenPlant,
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final matches = seedSpecies.where((species) {
-      if (seenOnly && !widget.state.unlockedIds.contains(species.id))
-        return false;
-      return '${species.commonName} ${species.scientificName} ${species.family}'
-          .toLowerCase()
-          .contains(search.trim().toLowerCase());
-    }).toList()
+    final matches = seedSpecies.toList()
       ..sort((a, b) {
         final aSeen = widget.state.unlockedIds.contains(a.id);
         final bSeen = widget.state.unlockedIds.contains(b.id);
@@ -150,107 +152,35 @@ class _ExplorePageState extends State<ExplorePage> {
             const SizedBox(height: 34),
             Row(children: [
               Expanded(child: Text('The Plantdex', style: FloraType.title)),
-              Text('${matches.length} entries', style: FloraType.caption),
+              TextButton(
+                  onPressed: openPlantdex, child: const Text('Open Plantdex')),
             ]),
             const SizedBox(height: 6),
             Text(
                 'Your finds live above. These eight sample entries are an illustrative field guide.',
                 style: FloraType.body
                     .copyWith(color: FloraPalette.muted, fontSize: 13)),
-            const SizedBox(height: 20),
-            TextField(
-                onChanged: (value) => setState(() => search = value),
-                textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search_rounded),
-                    labelText: 'Search plants',
-                    hintText: 'Name or family')),
-            const SizedBox(height: 14),
-            Row(children: [
-              _filter('All', false),
-              const SizedBox(width: 8),
-              _filter('Seen', true),
-            ]),
             const SizedBox(height: 16),
-            if (matches.isEmpty)
-              Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 36),
-                  child: Column(children: [
-                    const Icon(Icons.search_off_rounded,
-                        color: FloraPalette.muted, size: 42),
-                    const SizedBox(height: 12),
-                    Text(
-                        seenOnly
-                            ? 'No catalog plants seen yet.'
-                            : 'No matches yet.',
-                        style: FloraType.title.copyWith(fontSize: 21)),
-                    const SizedBox(height: 6),
-                    Text(
-                        seenOnly
-                            ? 'Take a photo of a plant you know to start.'
-                            : 'Try another name or browse all plants.',
-                        textAlign: TextAlign.center,
-                        style: FloraType.body),
-                    if (seenOnly) ...[
-                      const SizedBox(height: 16),
-                      FilledButton.icon(
-                          onPressed: widget.onAddPlant,
-                          icon: const Icon(Icons.photo_camera_outlined),
-                          label: const Text('Add a plant')),
-                    ],
-                  ])),
+            ...matches.take(2).map((species) {
+              final seen = widget.state.unlockedIds.contains(species.id);
+              return _SpeciesRow(
+                  species: species,
+                  index: seedSpecies.indexOf(species),
+                  seen: seen,
+                  onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      showDragHandle: true,
+                      backgroundColor: FloraPalette.background,
+                      builder: (_) =>
+                          _SpeciesSheet(species: species, seen: seen)));
+            }),
+            const SizedBox(height: 6),
+            OutlinedButton.icon(
+                onPressed: openPlantdex,
+                icon: const Icon(Icons.menu_book_outlined),
+                label: const Text('Browse all plants')),
           ]))),
-      SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-          sliver: SliverList.builder(
-              itemCount: matches.length,
-              itemBuilder: (context, index) {
-                final species = matches[index];
-                final seen = widget.state.unlockedIds.contains(species.id);
-                Widget row = _SpeciesRow(
-                    species: species,
-                    index: seedSpecies.indexOf(species),
-                    seen: seen,
-                    onTap: () => showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        showDragHandle: true,
-                        backgroundColor: FloraPalette.background,
-                        builder: (_) =>
-                            _SpeciesSheet(species: species, seen: seen)));
-                if (!reduceMotion && index < 4) {
-                  row = row
-                      .animate()
-                      .fadeIn(
-                          duration: 240.ms,
-                          delay: Duration(milliseconds: index * 45))
-                      .slideY(
-                          begin: .06,
-                          end: 0,
-                          duration: 280.ms,
-                          curve: Curves.easeOutCubic);
-                }
-                return row;
-              })),
     ]);
-  }
-
-  Widget _filter(String label, bool value) {
-    final active = seenOnly == value;
-    return Material(
-        color: active ? FloraPalette.ink : FloraPalette.surface,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-            onTap: () => setState(() => seenOnly = value),
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                child: Text(label,
-                    style: FloraType.body.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: active ? Colors.white : FloraPalette.ink)))));
   }
 }
 
