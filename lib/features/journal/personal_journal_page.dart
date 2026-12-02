@@ -8,6 +8,7 @@ import '../../data/observation.dart';
 import '../../data/personal_plant.dart';
 import '../../data/species.dart';
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 import 'journal_calendar_page.dart';
 import '../location/plant_pin_service.dart';
 
@@ -50,20 +51,17 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
           sliver: SliverList(
               delegate: SliverChildListDelegate([
-            const Text('Your field\nnotes.', style: FloraType.display),
+            const Text('Everything\nyou’ve met.', style: FloraType.display),
             const SizedBox(height: 10),
-            Text('Every plant has a story. Yours live here.',
+            Text('Photos, notes and all the little things you noticed.',
                 style: FloraType.body.copyWith(color: FloraPalette.muted)),
             const SizedBox(height: 24),
             Row(children: [
               Text('${widget.state.plants.length} plants',
                   style: FloraType.title.copyWith(fontSize: 20)),
               const SizedBox(width: 10),
-              Container(
-                  width: 4,
-                  height: 4,
-                  decoration: const BoxDecoration(
-                      color: FloraPalette.coral, shape: BoxShape.circle)),
+              const Icon(Icons.auto_awesome,
+                  size: 13, color: FloraPalette.signal),
               const SizedBox(width: 10),
               Text('${widget.state.observations.length} visits',
                   style: FloraType.body.copyWith(color: FloraPalette.muted)),
@@ -158,40 +156,26 @@ class _EmptyJournal extends StatelessWidget {
   final Future<void> Function() onAddPlant;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: Stack(children: [
-        const Positioned.fill(
-            child: ExcludeSemantics(
-                child: Image(
-                    image: AssetImage('assets/images/flora_leaf_editorial.png'),
-                    fit: BoxFit.cover))),
-        const Positioned.fill(child: ColoredBox(color: Color(0x990B2424))),
-        Padding(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 250),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      const SizedBox(height: 72),
-                      Text('Start with one plant.',
-                          style: FloraType.title.copyWith(color: Colors.white)),
-                      const SizedBox(height: 8),
-                      Text(
-                          'Take a photo now. Come back later to see what changed.',
-                          style: FloraType.body.copyWith(color: Colors.white)),
-                      const SizedBox(height: 18),
-                      FilledButton.icon(
-                          onPressed: onAddPlant,
-                          style: FilledButton.styleFrom(
-                              backgroundColor: FloraPalette.coral,
-                              foregroundColor: FloraPalette.ink),
-                          icon: const Icon(Icons.photo_camera_outlined),
-                          label: const Text('Add your first plant')),
-                    ]))),
-      ]));
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+        decoration: BoxDecoration(
+            color: FloraPalette.lilac, borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Center(child: FloraPressedFlower(size: 230)),
+          Text('No plants yet.', style: FloraType.title),
+          const SizedBox(height: 8),
+          Text('Take a photo to start your field journal.',
+              style: FloraType.body.copyWith(color: FloraPalette.muted)),
+          const SizedBox(height: 18),
+          FilledButton.icon(
+              onPressed: onAddPlant,
+              style: FilledButton.styleFrom(
+                  backgroundColor: FloraPalette.lime,
+                  foregroundColor: FloraPalette.ink),
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('Add your first plant')),
+        ]),
+      );
 }
 
 class _PlantCard extends StatelessWidget {
@@ -209,37 +193,25 @@ class _PlantCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: Stack(children: [
-                    AspectRatio(
-                        aspectRatio: 1.35,
-                        child: plant.latestVisit == null
-                            ? const ColoredBox(
-                                color: FloraPalette.mint,
-                                child: Icon(Icons.spa_outlined, size: 68))
-                            : Image.file(File(plant.latestVisit!.imagePath),
-                                fit: BoxFit.cover,
-                                cacheWidth: 1100,
-                                errorBuilder: (_, __, ___) => const ColoredBox(
-                                    color: FloraPalette.mint,
-                                    child: Center(
-                                        child: Icon(Icons.broken_image_outlined,
-                                            size: 46))))),
-                    Positioned(
-                        top: 14,
-                        left: 14,
-                        child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(
-                                color: FloraPalette.ink,
-                                borderRadius: BorderRadius.circular(8)),
-                            child: Text(
-                                '${date.day}/${date.month}/${date.year}',
-                                style: FloraType.caption
-                                    .copyWith(color: Colors.white)))),
-                  ])),
+              FloraPaperPhoto(
+                  angle: plant.id.hashCode.isEven ? -.7 : .7,
+                  tape: true,
+                  caption:
+                      '${date.day}/${date.month}/${date.year} · ${plant.visits.length} ${plant.visits.length == 1 ? 'visit' : 'visits'}',
+                  child: AspectRatio(
+                      aspectRatio: 1.35,
+                      child: plant.latestVisit == null
+                          ? const ColoredBox(
+                              color: FloraPalette.mint,
+                              child: Icon(Icons.spa_outlined, size: 68))
+                          : Image.file(File(plant.latestVisit!.imagePath),
+                              fit: BoxFit.cover,
+                              cacheWidth: 1100,
+                              errorBuilder: (_, __, ___) => const ColoredBox(
+                                  color: FloraPalette.mint,
+                                  child: Center(
+                                      child: Icon(Icons.broken_image_outlined,
+                                          size: 46)))))),
               const SizedBox(height: 14),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(

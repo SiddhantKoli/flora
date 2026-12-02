@@ -7,6 +7,7 @@ import '../../data/game_store.dart';
 import '../../data/personal_plant.dart';
 import '../../data/species.dart';
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage(
@@ -53,20 +54,18 @@ class _ExplorePageState extends State<ExplorePage> {
                   style: TextStyle(
                       fontFamily: 'SpaceGrotesk',
                       fontWeight: FontWeight.w700,
-                      fontSize: 22,
+                      fontSize: 25,
                       letterSpacing: -1.1)),
               const SizedBox(width: 6),
-              const Icon(Icons.circle, size: 8, color: FloraPalette.coral),
+              const Icon(Icons.auto_awesome,
+                  size: 17, color: FloraPalette.signal),
               const Spacer(),
-              Text(
-                  '${widget.state.plants.length} ${widget.state.plants.length == 1 ? 'plant' : 'plants'} in your journal',
-                  style: FloraType.caption.copyWith(color: FloraPalette.ink)),
+              FloraStamp('${widget.state.plants.length} FINDS'),
             ]),
-            const SizedBox(height: 32),
-            Text('Go find your\nnext favourite.',
-                style: FloraType.display.copyWith(fontSize: 42)),
+            const SizedBox(height: 28),
+            const Text('Go where\ngreen grows.', style: FloraType.display),
             const SizedBox(height: 12),
-            Text('A little more wonder, one photo at a time.',
+            Text('Your next favourite plant might be right outside.',
                 style: FloraType.body.copyWith(color: FloraPalette.muted)),
             const SizedBox(height: 24),
             _HeroStory(
@@ -150,12 +149,12 @@ class _ExplorePageState extends State<ExplorePage> {
                   )),
             const SizedBox(height: 34),
             Row(children: [
-              Expanded(child: Text('The field guide', style: FloraType.title)),
+              Expanded(child: Text('The Plantdex', style: FloraType.title)),
               Text('${matches.length} entries', style: FloraType.caption),
             ]),
             const SizedBox(height: 6),
             Text(
-                'Eight sample plants to browse. Your own finds appear above, even when they are not in this guide.',
+                'Your finds live above. These eight sample entries are an illustrative field guide.',
                 style: FloraType.body
                     .copyWith(color: FloraPalette.muted, fontSize: 13)),
             const SizedBox(height: 20),
@@ -262,55 +261,40 @@ class _HeroStory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget hero = ClipRRect(
-        borderRadius: BorderRadius.circular(22),
-        child: Stack(children: [
-          const Positioned.fill(
-              child: ExcludeSemantics(
-                  child: Image(
-                      image:
-                          AssetImage('assets/images/flora_leaf_editorial.png'),
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter))),
-          const Positioned.fill(
-              child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Color(0xCC051A1B)])))),
-          Padding(
-              padding: const EdgeInsets.all(22),
-              child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 226),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const SizedBox(height: 58),
-                        const Text('Your world is growing.',
-                            style: TextStyle(
-                                fontFamily: 'SpaceGrotesk',
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -1,
-                                color: Colors.white)),
-                        const SizedBox(height: 8),
-                        const Text('See something interesting? Keep it here.',
-                            style: TextStyle(
-                                fontFamily: 'DMSans',
-                                fontSize: 13,
-                                color: Colors.white)),
-                        const SizedBox(height: 18),
-                        FilledButton.icon(
-                            onPressed: onAddPlant,
-                            style: FilledButton.styleFrom(
-                                backgroundColor: FloraPalette.coral,
-                                foregroundColor: FloraPalette.ink),
-                            icon: const Icon(Icons.photo_camera_outlined),
-                            label: const Text('Add a plant')),
-                      ]))),
-        ]));
+    Widget hero = Container(
+      constraints: const BoxConstraints(minHeight: 286),
+      decoration: BoxDecoration(
+        color: FloraPalette.lilac,
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Stack(clipBehavior: Clip.none, children: [
+        const Positioned(
+            right: -12,
+            top: -8,
+            child: FloraPressedFlower(size: 240, angle: 12)),
+        const Positioned(
+            top: 18, left: 18, child: FloraStamp('FIELD NOTE 001')),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 120, 20, 20),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('A little more wonder,\none photo at a time.',
+                style: FloraType.title.copyWith(fontSize: 25)),
+            const SizedBox(height: 8),
+            Text('Spot something interesting? Keep it here.',
+                style: FloraType.body.copyWith(fontSize: 13)),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+                onPressed: onAddPlant,
+                style: FilledButton.styleFrom(
+                    backgroundColor: FloraPalette.lime,
+                    foregroundColor: FloraPalette.ink),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: const Text('Add a plant')),
+          ]),
+        ),
+      ]),
+    );
     if (!reduceMotion) hero = hero.animate().fadeIn(duration: 350.ms);
     return hero;
   }
@@ -357,11 +341,10 @@ class _SpeciesRow extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: swatches[index % swatches.length],
                             borderRadius: BorderRadius.circular(10)),
-                        child: Text(
-                            species.commonName.substring(0, 1).toUpperCase(),
+                        child: Text(species.glyph,
                             style: const TextStyle(
                                 fontFamily: 'SpaceGrotesk',
-                                fontSize: 34,
+                                fontSize: 35,
                                 fontWeight: FontWeight.w700,
                                 color: FloraPalette.ink))),
                     const SizedBox(width: 14),
