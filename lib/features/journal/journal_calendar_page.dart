@@ -55,10 +55,6 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
   bool sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  List<Observation> visitsOn(DateTime day) => widget.state.observations
-      .where((visit) => sameDay(visit.createdAt.toLocal(), day))
-      .toList();
-
   void moveMonth(int offset) => setState(() {
         month = DateTime(month.year, month.month + offset);
         selectedDay = null;
@@ -66,11 +62,18 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
 
   @override
   Widget build(BuildContext context) {
+    final visitsByDay = <DateTime, List<Observation>>{};
+    for (final visit in widget.state.observations) {
+      final local = visit.createdAt.toLocal();
+      final day = DateTime(local.year, local.month, local.day);
+      visitsByDay.putIfAbsent(day, () => <Observation>[]).add(visit);
+    }
     final firstWeekday = DateTime(month.year, month.month, 1).weekday;
     final days = DateTime(month.year, month.month + 1, 0).day;
     final cells = ((firstWeekday - 1 + days + 6) ~/ 7) * 7;
-    final selectedVisits =
-        selectedDay == null ? <Observation>[] : visitsOn(selectedDay!);
+    final selectedVisits = selectedDay == null
+        ? <Observation>[]
+        : visitsByDay[selectedDay!] ?? <Observation>[];
     return Scaffold(
       appBar: AppBar(
           title: Text('Visit calendar',
@@ -121,7 +124,7 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
                   if (dayNumber < 1 || dayNumber > days)
                     return const SizedBox.shrink();
                   final day = DateTime(month.year, month.month, dayNumber);
-                  final count = visitsOn(day).length;
+                  final count = visitsByDay[day]?.length ?? 0;
                   final active =
                       selectedDay != null && sameDay(selectedDay!, day);
                   return Semantics(
