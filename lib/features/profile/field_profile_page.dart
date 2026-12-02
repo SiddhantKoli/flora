@@ -245,10 +245,9 @@ class _RecordPanel extends StatelessWidget {
   const _RecordPanel({required this.state});
   final GameSnapshot state;
   @override
-  Widget build(BuildContext context) => Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-          color: FloraPalette.night, borderRadius: BorderRadius.circular(20)),
+  Widget build(BuildContext context) => FloraPaperSlip(
+      color: FloraPalette.night,
+      angle: -.4,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Field record',
             style: FloraType.caption.copyWith(color: FloraPalette.mint)),
@@ -263,7 +262,7 @@ class _RecordPanel extends StatelessWidget {
                   .copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 22),
-        const Divider(color: Color(0xFF41605D)),
+        const Divider(color: Colors.white30),
         const SizedBox(height: 13),
         Row(children: [
           Expanded(child: _RecordStat('${state.plants.length}', 'plants kept')),
