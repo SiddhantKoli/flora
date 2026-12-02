@@ -130,3 +130,92 @@ class FloraStamp extends StatelessWidget {
         ),
       );
 }
+
+/// An isolated paper botanical from the supplied collage references.
+/// Decorative only: these are not illustrations of catalog species.
+class FloraCutout extends StatelessWidget {
+  const FloraCutout(this.asset,
+      {super.key, this.width = 120, this.height, this.angle = 0});
+
+  final String asset;
+  final double width;
+  final double? height;
+  final double angle;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Transform.rotate(
+          angle: angle * math.pi / 180,
+          child: Image.asset('assets/images/$asset',
+              width: width,
+              height: height,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium),
+        ),
+      );
+}
+
+/// A loose note with uneven paper edges, rather than a rounded app card.
+class FloraPaperSlip extends StatelessWidget {
+  const FloraPaperSlip(
+      {super.key,
+      required this.child,
+      this.color = FloraPalette.surface,
+      this.angle = 0});
+
+  final Widget child;
+  final Color color;
+  final double angle;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: angle * math.pi / 180,
+        child: DecoratedBox(
+          decoration: BoxDecoration(boxShadow: [
+            BoxShadow(
+              color: FloraPalette.ink.withValues(alpha: .16),
+              blurRadius: 11,
+              offset: const Offset(2, 6),
+            ),
+          ]),
+          child: ClipPath(
+            clipper: const _TornPaperEdge(),
+            child: ColoredBox(
+              color: color,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(19, 18, 19, 20),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _TornPaperEdge extends CustomClipper<Path> {
+  const _TornPaperEdge();
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()..moveTo(0, 6);
+    for (double x = 0; x <= size.width; x += 16) {
+      path.lineTo(x, (x ~/ 16).isEven ? 2 : 6);
+    }
+    path.lineTo(size.width, 4);
+    for (double y = 16; y <= size.height; y += 16) {
+      path.lineTo(size.width - ((y ~/ 16).isEven ? 2 : 6), y);
+    }
+    path.lineTo(size.width - 4, size.height);
+    for (double x = size.width - 16; x >= 0; x -= 16) {
+      path.lineTo(x, size.height - ((x ~/ 16).isEven ? 2 : 6));
+    }
+    path.lineTo(0, size.height - 4);
+    for (double y = size.height - 16; y >= 0; y -= 16) {
+      path.lineTo((y ~/ 16).isEven ? 2 : 6, y);
+    }
+    return path..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}

@@ -31,6 +31,9 @@ flutter:
   assets:
     - assets/images/flora_leaf_editorial.png
     - assets/images/pressed_violet_scrap.png
+    - assets/images/scrap_leaf_cutout.png
+    - assets/images/scrap_burgundy_cutout.png
+    - assets/images/scrap_sunflower_cutout.png
   fonts:
     - family: SpaceGrotesk
       fonts:
