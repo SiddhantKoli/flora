@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 
 class FirstPlantGuide extends StatefulWidget {
   const FirstPlantGuide({super.key});
@@ -62,15 +63,25 @@ class _FirstPlantGuideState extends State<FirstPlantGuide> {
                 if (i != details.length - 1) const SizedBox(width: 7),
               ],
             ]),
-            const SizedBox(height: 26),
-            Container(
-                width: 72,
-                height: 72,
+            const SizedBox(height: 19),
+            if (step == 0)
+              Container(
+                height: 156,
+                width: double.infinity,
                 decoration: BoxDecoration(
-                    color: FloraPalette.mint,
-                    borderRadius: BorderRadius.circular(18)),
-                child: Icon(item.$1, size: 36, color: FloraPalette.ink)),
-            const SizedBox(height: 24),
+                    color: FloraPalette.lilac,
+                    borderRadius: BorderRadius.circular(22)),
+                child: const Center(child: FloraPressedFlower(size: 178)),
+              )
+            else
+              Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                      color: step == 1 ? FloraPalette.lime : FloraPalette.lilac,
+                      borderRadius: BorderRadius.circular(21)),
+                  child: Icon(item.$1, size: 36, color: FloraPalette.ink)),
+            const SizedBox(height: 19),
             Text(item.$2, style: FloraType.display),
             const SizedBox(height: 14),
             Text(item.$3,
@@ -78,6 +89,8 @@ class _FirstPlantGuideState extends State<FirstPlantGuide> {
             const SizedBox(height: 28),
             FilledButton(
               style: FilledButton.styleFrom(
+                  backgroundColor: FloraPalette.lime,
+                  foregroundColor: FloraPalette.ink,
                   minimumSize: const Size.fromHeight(52)),
               onPressed: step == details.length - 1
                   ? () => Navigator.pop(context, true)
