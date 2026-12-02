@@ -21,6 +21,7 @@ import 'features/quests/progress_page.dart';
 import 'features/profile/field_profile_page.dart';
 import 'features/settings/settings_page.dart';
 import 'ui/flora_design.dart';
+import 'ui/flora_scrapbook.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -157,9 +158,15 @@ class _FloraAppState extends State<FloraApp> {
                               height: 190,
                               width: double.infinity,
                               decoration: BoxDecoration(
-                                  color: FloraPalette.mint,
-                                  borderRadius: BorderRadius.circular(8)),
-                              child: Center(child: _speciesArt(species))),
+                                  color: FloraPalette.lilac,
+                                  borderRadius: BorderRadius.circular(22)),
+                              child: Stack(children: [
+                                Center(child: _speciesArt(species)),
+                                const Positioned(
+                                    top: 12,
+                                    right: 12,
+                                    child: FloraStamp('NEW FIND')),
+                              ])),
                           const SizedBox(height: 20),
                           Text(
                               firstEntry
@@ -208,7 +215,7 @@ class _FloraAppState extends State<FloraApp> {
                         children: [
                           Text(
                               firstEntry
-                                  ? 'Your first field note!'
+                                  ? 'A new page in your story.'
                                   : savedPlant?.displayName == 'Unknown plant'
                                       ? 'Saved as Unknown'
                                       : 'Saved ${savedPlant?.displayName ?? 'plant'}',
@@ -228,6 +235,8 @@ class _FloraAppState extends State<FloraApp> {
                               onPressed: () =>
                                   viewSavedEntry(context, result.observation),
                               style: FilledButton.styleFrom(
+                                  backgroundColor: FloraPalette.lime,
+                                  foregroundColor: FloraPalette.ink,
                                   minimumSize: const Size.fromHeight(52)),
                               child: const Text('View in Journal')),
                           Center(
@@ -683,7 +692,7 @@ class _ReviewPageState extends State<ReviewPage> {
     return Scaffold(
       appBar: AppBar(
           title: Text(
-              widget.existingPlant == null ? 'Review your find' : 'New visit',
+              widget.existingPlant == null ? 'Review photo' : 'New visit',
               style: FloraType.title.copyWith(fontSize: 21))),
       body: SafeArea(
           child: Column(children: [
@@ -691,10 +700,10 @@ class _ReviewPageState extends State<ReviewPage> {
             child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
-              const Text('01 / PHOTO', style: FloraType.caption),
+              const Text('YOUR PHOTO', style: FloraType.caption),
               const SizedBox(height: 10),
-              ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+              FloraPaperPhoto(
+                  tape: true,
                   child: Image.file(
                       File(showOriginal
                           ? photo.originalPath
@@ -799,9 +808,9 @@ class _ReviewPageState extends State<ReviewPage> {
                     style: const TextStyle(color: FloraPalette.muted)),
                 const SizedBox(height: 18),
               ] else ...[
-                const Text('02 / NAME YOUR FIND', style: FloraType.caption),
+                const Text('NAME YOUR FIND', style: FloraType.caption),
                 const SizedBox(height: 7),
-                const Text('Look familiar?', style: FloraType.display),
+                const Text('Looks good?', style: FloraType.display),
                 const SizedBox(height: 6),
                 Text(
                     'Get a possible match, then check it yourself. You can always name the plant or save it as unknown.',
@@ -811,8 +820,8 @@ class _ReviewPageState extends State<ReviewPage> {
                   Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                          color: FloraPalette.mint,
-                          borderRadius: BorderRadius.circular(12)),
+                          color: FloraPalette.lilac,
+                          borderRadius: BorderRadius.circular(18)),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -829,6 +838,9 @@ class _ReviewPageState extends State<ReviewPage> {
                             FilledButton.icon(
                                 onPressed:
                                     suggestionLoading ? null : findSuggestions,
+                                style: FilledButton.styleFrom(
+                                    backgroundColor: FloraPalette.lime,
+                                    foregroundColor: FloraPalette.ink),
                                 icon: suggestionLoading
                                     ? const SizedBox(
                                         width: 18,
@@ -857,7 +869,7 @@ class _ReviewPageState extends State<ReviewPage> {
                   const SizedBox(height: 7),
                   ...suggestions.map((suggestion) => ListTile(
                         selected: chosenSuggestion == suggestion.scientificName,
-                        selectedTileColor: FloraPalette.mint,
+                        selectedTileColor: FloraPalette.lilac,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8)),
                         contentPadding:
@@ -968,7 +980,7 @@ class _ReviewPageState extends State<ReviewPage> {
                 const SizedBox(height: 14),
               ],
               const SizedBox(height: 16),
-              const Text('03 / FIELD NOTE', style: FloraType.caption),
+              const Text('YOUR FIELD NOTE', style: FloraType.caption),
               const SizedBox(height: 10),
               TextField(
                   controller: notes,
@@ -995,8 +1007,8 @@ class _ReviewPageState extends State<ReviewPage> {
                       : () =>
                           save(widget.existingPlant?.speciesId ?? selectedId),
                   style: FilledButton.styleFrom(
-                      backgroundColor: FloraPalette.signal,
-                      foregroundColor: Colors.white,
+                      backgroundColor: FloraPalette.lime,
+                      foregroundColor: FloraPalette.ink,
                       minimumSize: const Size.fromHeight(54)),
                   child: Text(
                       saving
@@ -1237,7 +1249,7 @@ class _ObservationDetailState extends State<ObservationDetail> {
                   tooltip: 'Delete observation')
             ]),
         body: ListView(padding: const EdgeInsets.all(20), children: [
-          const Text('YOUR FIELD RECORD', style: FloraType.caption),
+          const Text('A PAGE FROM YOUR JOURNAL', style: FloraType.caption),
           const SizedBox(height: 10),
           Semantics(
               button: true,
@@ -1265,8 +1277,8 @@ class _ObservationDetailState extends State<ObservationDetail> {
                                     icon: const Icon(Icons.close,
                                         color: Colors.white)))
                           ])))),
-                  child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                  child: FloraPaperPhoto(
+                      tape: true,
                       child: Image.file(File(selectedPhotoPath),
                           height: 260,
                           width: double.infinity,
