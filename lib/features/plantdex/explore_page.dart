@@ -31,7 +31,10 @@ class _ExplorePageState extends State<ExplorePage> {
         MaterialPageRoute(
           builder: (_) => PlantdexPage(
             state: widget.state,
-            onAddPlant: widget.onAddPlant,
+            onAddPlant: () {
+              Navigator.of(context).pop();
+              widget.onAddPlant();
+            },
             onOpenPlant: widget.onOpenPlant,
           ),
         ),
