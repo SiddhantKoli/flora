@@ -168,7 +168,6 @@ class _ExplorePageState extends State<ExplorePage> {
               final seen = widget.state.unlockedIds.contains(species.id);
               return _SpeciesRow(
                   species: species,
-                  index: seedSpecies.indexOf(species),
                   seen: seen,
                   onTap: () => showModalBottomSheet<void>(
                       context: context,
@@ -231,25 +230,10 @@ class _HeroStory extends StatelessWidget {
 
 class _SpeciesRow extends StatelessWidget {
   const _SpeciesRow(
-      {required this.species,
-      required this.index,
-      required this.seen,
-      required this.onTap});
+      {required this.species, required this.seen, required this.onTap});
   final Species species;
-  final int index;
   final bool seen;
   final VoidCallback onTap;
-
-  static const swatches = [
-    Color(0xFFCEE7D5),
-    Color(0xFFDCE9FF),
-    Color(0xFFF5D8CB),
-    Color(0xFFE8E6F1),
-    Color(0xFFE7E8CF),
-    Color(0xFFCAE2E3),
-    Color(0xFFF0DFCE),
-    Color(0xFFDDE7D4),
-  ];
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -268,7 +252,7 @@ class _SpeciesRow extends StatelessWidget {
                         height: 68,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                            color: swatches[index % swatches.length],
+                            color: Color(species.color),
                             borderRadius: BorderRadius.circular(10)),
                         child: Text(species.glyph,
                             style: const TextStyle(

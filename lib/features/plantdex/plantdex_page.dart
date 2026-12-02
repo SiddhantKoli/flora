@@ -106,7 +106,6 @@ class _PlantdexPageState extends State<PlantdexPage> {
                   _SampleCard(
                     species: species,
                     seen: widget.state.unlockedIds.contains(species.id),
-                    index: seedSpecies.indexOf(species),
                   ),
             ],
           ],
@@ -165,18 +164,9 @@ class _PersonalCard extends StatelessWidget {
 }
 
 class _SampleCard extends StatelessWidget {
-  const _SampleCard(
-      {required this.species, required this.seen, required this.index});
+  const _SampleCard({required this.species, required this.seen});
   final Species species;
   final bool seen;
-  final int index;
-
-  static const colors = [
-    FloraPalette.mint,
-    FloraPalette.blue,
-    FloraPalette.peach,
-    FloraPalette.lilac,
-  ];
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -225,7 +215,7 @@ class _SampleCard extends StatelessWidget {
                   height: 76,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                      color: colors[index % colors.length],
+                      color: Color(species.color),
                       borderRadius: BorderRadius.circular(12)),
                   child: Text(species.glyph,
                       style: const TextStyle(
