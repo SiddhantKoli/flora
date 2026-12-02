@@ -61,21 +61,32 @@ class FloraNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    Widget camera = Material(
-      color: FloraPalette.lime,
-      elevation: 4,
-      shadowColor: FloraPalette.signal.withValues(alpha: .35),
-      borderRadius: BorderRadius.circular(21),
-      child: InkWell(
+    Widget camera = InkWell(
         onTap: onScan,
-        borderRadius: BorderRadius.circular(21),
-        child: const SizedBox(
-            width: 62,
-            height: 62,
-            child: Icon(Icons.photo_camera_outlined,
-                color: FloraPalette.ink, size: 31)),
-      ),
-    );
+        borderRadius: BorderRadius.circular(16),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 51,
+            height: 51,
+            decoration: BoxDecoration(
+              color: FloraPalette.lime,
+              shape: BoxShape.circle,
+              border: Border.all(color: FloraPalette.ink, width: 2),
+              boxShadow: const [
+                BoxShadow(color: FloraPalette.ink, offset: Offset(3, 3))
+              ],
+            ),
+            child: const Icon(Icons.photo_camera_outlined,
+                color: FloraPalette.ink, size: 27),
+          ),
+          const SizedBox(height: 4),
+          const Text('Add',
+              style: TextStyle(
+                  fontFamily: 'DMSans',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: FloraPalette.ink)),
+        ]));
     if (!reduceMotion) {
       camera = camera.animate().fadeIn(duration: 250.ms).scale(
           begin: const Offset(.84, .84),
