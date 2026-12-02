@@ -22,8 +22,20 @@ class JournalCalendarPage extends StatefulWidget {
 }
 
 class _JournalCalendarPageState extends State<JournalCalendarPage> {
-  late DateTime month = DateTime(DateTime.now().year, DateTime.now().month);
+  late DateTime month;
   DateTime? selectedDay;
+
+  @override
+  void initState() {
+    super.initState();
+    final visits = widget.state.observations;
+    final latest = visits.isEmpty
+        ? DateTime.now()
+        : visits
+            .map((visit) => visit.createdAt.toLocal())
+            .reduce((a, b) => a.isAfter(b) ? a : b);
+    month = DateTime(latest.year, latest.month);
+  }
 
   static const months = [
     'January',
