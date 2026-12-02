@@ -70,7 +70,8 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
               Row(children: [
                 const Expanded(
                     child: Text('Your days\nout.', style: FloraType.display)),
-                const FloraPressedFlower(size: 91, angle: 9),
+                const FloraCutout('scrap_leaf_cutout.png',
+                    width: 93, height: 115, angle: 9),
               ]),
               const SizedBox(height: 12),
               Text('Tap a marked day to revisit its field notes.',

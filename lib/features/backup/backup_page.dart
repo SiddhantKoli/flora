@@ -95,7 +95,8 @@ class _BackupPageState extends State<BackupPage> {
             const Expanded(
                 child:
                     Text('Keep your\nfield notes.', style: FloraType.display)),
-            const FloraPressedFlower(size: 106, angle: -6),
+            const FloraCutout('scrap_sunflower_cutout.png',
+                width: 108, height: 138, angle: -6),
           ]),
           const SizedBox(height: 8),
           Text(

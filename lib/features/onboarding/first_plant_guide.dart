@@ -71,7 +71,9 @@ class _FirstPlantGuideState extends State<FirstPlantGuide> {
                 decoration: BoxDecoration(
                     color: FloraPalette.lilac,
                     borderRadius: BorderRadius.circular(22)),
-                child: const Center(child: FloraPressedFlower(size: 178)),
+                child: const Center(
+                    child: FloraCutout('scrap_sunflower_cutout.png',
+                        width: 158, height: 158)),
               )
             else
               Container(

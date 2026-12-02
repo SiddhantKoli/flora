@@ -28,7 +28,8 @@ class ProgressPage extends StatelessWidget {
           Row(children: [
             const Expanded(
                 child: Text('Little\nwins.', style: FloraType.display)),
-            const FloraPressedFlower(size: 100, angle: 10),
+            const FloraCutout('scrap_burgundy_cutout.png',
+                width: 112, height: 116, angle: 9),
           ]),
           const SizedBox(height: 10),
           Text('The little things you notice add up.',

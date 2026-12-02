@@ -91,7 +91,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 const Expanded(
                     child: Text('Your space.\nYour pace.',
                         style: FloraType.display)),
-                const FloraPressedFlower(size: 105, angle: 9),
+                const FloraCutout('scrap_leaf_cutout.png',
+                    width: 105, height: 135, angle: 8),
               ]),
               const SizedBox(height: 10),
               Text('A few useful controls for your field journal.',
