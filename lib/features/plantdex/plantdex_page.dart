@@ -30,16 +30,19 @@ class _PlantdexPageState extends State<PlantdexPage> {
 
   @override
   Widget build(BuildContext context) {
-    final personal = widget.state.plants
-        .where((plant) => plant.displayName
-            .toLowerCase()
-            .contains(query.trim().toLowerCase()))
-        .toList();
+    final searchTerm = query.trim().toLowerCase();
+    final personal = widget.state.plants.where((plant) {
+      final species = speciesById(plant.speciesId);
+      return '${plant.displayName} ${plant.plantLabel} ${plant.placeLabel} '
+              '${species?.scientificName ?? ''} ${species?.family ?? ''}'
+          .toLowerCase()
+          .contains(searchTerm);
+    }).toList();
     final sample = seedSpecies
         .where((species) =>
             '${species.commonName} ${species.scientificName} ${species.family}'
                 .toLowerCase()
-                .contains(query.trim().toLowerCase()))
+                .contains(searchTerm))
         .toList();
 
     return Scaffold(
@@ -76,7 +79,7 @@ class _PlantdexPageState extends State<PlantdexPage> {
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search_rounded),
                 labelText: 'Search plants',
-                hintText: 'Name or family',
+                hintText: 'Name, family, or place',
               ),
             ),
             const SizedBox(height: 15),
