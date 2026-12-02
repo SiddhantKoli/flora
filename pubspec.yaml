@@ -33,6 +33,7 @@ flutter:
     - assets/images/scrap_leaf_cutout.png
     - assets/images/scrap_burgundy_cutout.png
     - assets/images/scrap_sunflower_cutout.png
+    - assets/images/scrap_daisy_stamp.png
   fonts:
     - family: SpaceGrotesk
       fonts:

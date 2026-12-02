@@ -111,14 +111,8 @@ class _LevelPanel extends StatelessWidget {
                   Text('total XP',
                       style: FloraType.body.copyWith(color: Colors.white)),
                 ])),
-            Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                    color: FloraPalette.lime,
-                    borderRadius: BorderRadius.circular(16)),
-                child: const Icon(Icons.bolt_rounded,
-                    color: FloraPalette.ink, size: 32)),
+            const FloraCutout('scrap_daisy_stamp.png',
+                width: 106, height: 78, angle: 8),
           ]),
           const SizedBox(height: 24),
           ClipRRect(
