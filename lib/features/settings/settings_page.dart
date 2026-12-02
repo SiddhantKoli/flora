@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/app_preferences.dart';
 import '../../data/game_store.dart';
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 import '../backup/backup_page.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -86,12 +87,19 @@ class _SettingsPageState extends State<SettingsPage> {
         body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
             children: [
-              const Text('MAKE IT YOURS', style: FloraType.caption),
-              const SizedBox(height: 8),
-              const Text('Your space.\nYour pace.', style: FloraType.display),
+              Row(children: [
+                const Expanded(
+                    child: Text('Your space.\nYour pace.',
+                        style: FloraType.display)),
+                const FloraPressedFlower(size: 105, angle: 9),
+              ]),
               const SizedBox(height: 10),
               Text('A few useful controls for your field journal.',
                   style: FloraType.body.copyWith(color: FloraPalette.muted)),
+              const SizedBox(height: 14),
+              const Align(
+                  alignment: Alignment.centerLeft,
+                  child: FloraStamp('SET IT YOUR WAY')),
               const SizedBox(height: 30),
               const _Heading('Make it comfortable'),
               SwitchListTile(
