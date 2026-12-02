@@ -186,6 +186,7 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
                           width: 52,
                           height: 52,
                           fit: BoxFit.cover,
+                          cacheWidth: 156,
                           errorBuilder: (_, __, ___) => const SizedBox(
                               width: 52,
                               child: Icon(Icons.broken_image_outlined)))),
