@@ -2,35 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class FloraPalette {
-  static const background = Color(0xFFF2F4F1);
+  static const background = Color(0xFFF8F5F8);
   static const surface = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF101B1A);
-  static const night = Color(0xFF102B2C);
-  static const signal = Color(0xFF345BFF);
-  static const coral = Color(0xFFFF6A4C);
-  static const mint = Color(0xFFCEE7D5);
-  static const muted = Color(0xFF53625E);
-  static const line = Color(0xFFD7DFDA);
+  static const ink = Color(0xFF241934);
+  static const night = Color(0xFF21152F);
+  static const signal = Color(0xFF6948E8);
+  static const coral = Color(0xFFC34D66);
+  static const mint = Color(0xFFDCF2D4);
+  static const muted = Color(0xFF62576B);
+  static const line = Color(0xFFE4DBE8);
   static const forest = night;
-  static const lime = mint;
-  static const blue = Color(0xFFDCE9FF);
-  static const lilac = Color(0xFFE8E6F1);
+  static const lime = Color(0xFFD8F872);
+  static const blue = Color(0xFFE5E9FF);
+  static const lilac = Color(0xFFF0E7FF);
+  static const peach = Color(0xFFFFC5B6);
 }
 
 class FloraType {
   static const display = TextStyle(
       fontFamily: 'SpaceGrotesk',
       fontWeight: FontWeight.w700,
-      fontSize: 40,
+      fontSize: 42,
       height: 1.02,
-      letterSpacing: -1.8,
+      letterSpacing: -2.1,
       color: FloraPalette.ink);
   static const title = TextStyle(
       fontFamily: 'SpaceGrotesk',
       fontWeight: FontWeight.w700,
-      fontSize: 26,
+      fontSize: 27,
       height: 1.08,
-      letterSpacing: -0.9,
+      letterSpacing: -1.1,
       color: FloraPalette.ink);
   static const body = TextStyle(
       fontFamily: 'DMSans',
@@ -61,16 +62,18 @@ class FloraNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     Widget camera = Material(
-      color: FloraPalette.coral,
-      borderRadius: BorderRadius.circular(17),
+      color: FloraPalette.lime,
+      elevation: 4,
+      shadowColor: FloraPalette.signal.withValues(alpha: .35),
+      borderRadius: BorderRadius.circular(21),
       child: InkWell(
         onTap: onScan,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(21),
         child: const SizedBox(
-            width: 60,
-            height: 58,
-            child: Icon(Icons.photo_camera_rounded,
-                color: FloraPalette.ink, size: 29)),
+            width: 62,
+            height: 62,
+            child: Icon(Icons.photo_camera_outlined,
+                color: FloraPalette.ink, size: 31)),
       ),
     );
     if (!reduceMotion) {
@@ -86,17 +89,17 @@ class FloraNavBar extends StatelessWidget {
         child: SafeArea(
             top: false,
             child: SizedBox(
-                height: 76,
+                height: 74,
                 child: Row(children: [
-                  _item(0, Icons.grid_view_rounded, 'Explore'),
-                  _item(1, Icons.book_outlined, 'Journal'),
+                  _item(0, Icons.home_outlined, 'Explore'),
+                  _item(1, Icons.auto_stories_outlined, 'Journal'),
                   Expanded(
                       child: Center(
                           child: Semantics(
                               button: true,
                               label: 'Add a plant',
                               child: camera))),
-                  _item(2, Icons.bolt_outlined, 'Quests'),
+                  _item(2, Icons.auto_awesome_outlined, 'Quests'),
                   _item(3, Icons.person_outline_rounded, 'You'),
                 ]))));
   }
