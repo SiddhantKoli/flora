@@ -91,10 +91,9 @@ class _LevelPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final level = levelForXp(xp);
-    return Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-            color: FloraPalette.night, borderRadius: BorderRadius.circular(20)),
+    return FloraPaperSlip(
+        color: FloraPalette.night,
+        angle: .4,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
@@ -153,13 +152,11 @@ class _QuestRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ready = progress >= target && !claimed;
-    return Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-            color: icon == Icons.today_outlined
-                ? FloraPalette.lilac
-                : FloraPalette.surface,
-            borderRadius: BorderRadius.circular(16)),
+    return FloraPaperSlip(
+        angle: icon == Icons.today_outlined ? -.5 : .5,
+        color: icon == Icons.today_outlined
+            ? FloraPalette.lilac
+            : FloraPalette.surface,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(icon, color: FloraPalette.signal, size: 25),
