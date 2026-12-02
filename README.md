@@ -40,13 +40,13 @@ Plant names are confirmed by the user. Pl@ntNet suggestions are model guesses, n
 - Cloud backup and account sign-in. Exporting and restoring a local backup file can transfer data, but unsaved local data may be lost on uninstall or device loss.
 - Social features, notifications, and a more developed progression and reward system.
 
-The Field Frequency redesign uses scrapbook photo frames, pressed-flower artwork, violet and lime accents, bundled Space Grotesk and DM Sans fonts, and short optional `flutter_animate` transitions. Explore, Plantdex, Journal, Quests, profile, camera, review, settings, backup, and onboarding share this visual system. The [16-screen concept board](docs/concepts/flora-field-frequency-ui-concept.png) guided the redesign; it also contains aspirational layouts and content that are not all in the running app. Decorative artwork is not a plant identification reference. Settings is available from Profile.
+The scrapbook redesign uses warm paper colors, uneven note edges, taped photo prints, postage-stamp details, and transparent botanical cutouts adapted from the supplied visual references. The bright lime Add button and violet accents keep actions easy to find. Explore, Plantdex, Journal, Quests, profile, review, onboarding, settings, and backup use these materials, with bundled Space Grotesk and DM Sans fonts and short optional `flutter_animate` transitions. The [16-screen concept board](docs/concepts/flora-field-frequency-ui-concept.png) was an earlier direction; some layouts and content on it are aspirational. Collage artwork is decoration, not a plant identification reference. Settings is available from Profile.
 
 Field Cam is built from Flutter widgets and painting around a live camera preview, including its translucent violet housing and controls. Camera looks are creative effects inspired by the general feel of compact digital cameras. They are not official Canon or Sony modes. The live preview approximates the saved treatment; grain appears only after capture. Camera behavior and image processing still need testing on physical devices, especially lower-end phones.
 
 ## Screenshots
 
-Captured on the Android emulator after the Field Frequency redesign:
+Captured on the Android emulator after the scrapbook redesign:
 
 <img src="docs/screenshots/explore.png" alt="Explore" width="220" />
 <img src="docs/screenshots/plantdex.png" alt="Personal Plantdex" width="220" />
