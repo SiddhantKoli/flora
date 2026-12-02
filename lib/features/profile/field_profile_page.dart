@@ -7,6 +7,7 @@ import '../../data/app_preferences.dart';
 import '../../data/game_rules.dart';
 import '../../data/game_store.dart';
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 import '../backup/backup_page.dart';
 
 class FieldProfilePage extends StatelessWidget {
@@ -33,17 +34,26 @@ class FieldProfilePage extends StatelessWidget {
     return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 38),
         children: [
-          Text('Your\nnotebook.', style: FloraType.display),
+          Text('Your\nfield file.', style: FloraType.display),
           const SizedBox(height: 25),
           Row(children: [
             Container(
-                width: 68,
-                height: 68,
+                width: 78,
+                height: 78,
                 decoration: BoxDecoration(
-                    color: FloraPalette.coral,
+                    color: FloraPalette.lilac,
                     borderRadius: BorderRadius.circular(17)),
-                child: Icon(_avatarIcon(preferences.avatar),
-                    size: 33, color: FloraPalette.ink)),
+                child: Stack(children: [
+                  const FloraPressedFlower(size: 78),
+                  Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: CircleAvatar(
+                          radius: 16,
+                          backgroundColor: FloraPalette.lime,
+                          child: Icon(_avatarIcon(preferences.avatar),
+                              size: 18, color: FloraPalette.ink))),
+                ])),
             const SizedBox(width: 14),
             Expanded(
                 child: Column(
@@ -63,6 +73,10 @@ class FieldProfilePage extends StatelessWidget {
                 tooltip: 'Edit profile',
                 icon: const Icon(Icons.edit_outlined)),
           ]),
+          const SizedBox(height: 12),
+          const Align(
+              alignment: Alignment.centerLeft,
+              child: FloraStamp('LOCAL EXPLORER')),
           const SizedBox(height: 25),
           record,
           const SizedBox(height: 30),
