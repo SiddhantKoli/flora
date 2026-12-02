@@ -808,20 +808,27 @@ class _ReviewPageState extends State<ReviewPage> {
                     style: const TextStyle(color: FloraPalette.muted)),
                 const SizedBox(height: 18),
               ] else ...[
-                const Text('NAME YOUR FIND', style: FloraType.caption),
-                const SizedBox(height: 7),
-                const Text('Looks good?', style: FloraType.display),
+                const Row(children: [
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        Text('NAME YOUR FIND', style: FloraType.caption),
+                        SizedBox(height: 7),
+                        Text('Looks good?', style: FloraType.display),
+                      ])),
+                  FloraCutout('scrap_burgundy_cutout.png',
+                      width: 82, height: 85, angle: 7),
+                ]),
                 const SizedBox(height: 6),
                 Text(
                     'Get a possible match, then check it yourself. You can always name the plant or save it as unknown.',
                     style: FloraType.body.copyWith(color: FloraPalette.muted)),
                 const SizedBox(height: 18),
                 if (suggestionService.isConfigured) ...[
-                  Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                          color: FloraPalette.lilac,
-                          borderRadius: BorderRadius.circular(18)),
+                  FloraPaperSlip(
+                      color: FloraPalette.lilac,
+                      angle: -.4,
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
