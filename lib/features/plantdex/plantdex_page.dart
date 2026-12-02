@@ -104,7 +104,9 @@ class _PlantdexPageState extends State<PlantdexPage> {
                   itemBuilder: (context, index) {
                     final plant = personal[index];
                     return _PersonalCard(
-                        plant: plant, onTap: () => widget.onOpenPlant(plant));
+                        plant: plant,
+                        taped: index.isEven,
+                        onTap: () => widget.onOpenPlant(plant));
                   },
                 ),
             ] else ...[
@@ -144,8 +146,10 @@ class _PlantdexPageState extends State<PlantdexPage> {
 }
 
 class _PersonalCard extends StatelessWidget {
-  const _PersonalCard({required this.plant, required this.onTap});
+  const _PersonalCard(
+      {required this.plant, required this.taped, required this.onTap});
   final PersonalPlant plant;
+  final bool taped;
   final VoidCallback onTap;
 
   @override
@@ -154,22 +158,27 @@ class _PersonalCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(13),
-          child: FloraPaperPhoto(
-            caption: plant.displayName,
-            child: AspectRatio(
-              aspectRatio: 1.05,
-              child: plant.latestVisit == null
-                  ? const ColoredBox(
-                      color: FloraPalette.mint,
-                      child: Icon(Icons.spa_outlined, size: 48))
-                  : Image.file(
-                      File(plant.latestVisit!.imagePath),
-                      fit: BoxFit.cover,
-                      cacheWidth: 500,
-                      errorBuilder: (_, __, ___) => const ColoredBox(
-                          color: FloraPalette.mint,
-                          child: Icon(Icons.broken_image_outlined)),
-                    ),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: FloraPaperPhoto(
+              tape: taped,
+              angle: taped ? -1 : 1,
+              caption: plant.displayName,
+              child: AspectRatio(
+                aspectRatio: 1.05,
+                child: plant.latestVisit == null
+                    ? const ColoredBox(
+                        color: FloraPalette.mint,
+                        child: Icon(Icons.spa_outlined, size: 48))
+                    : Image.file(
+                        File(plant.latestVisit!.imagePath),
+                        fit: BoxFit.cover,
+                        cacheWidth: 500,
+                        errorBuilder: (_, __, ___) => const ColoredBox(
+                            color: FloraPalette.mint,
+                            child: Icon(Icons.broken_image_outlined)),
+                      ),
+              ),
             ),
           ),
         ),
