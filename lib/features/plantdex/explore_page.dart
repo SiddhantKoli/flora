@@ -67,17 +67,12 @@ class _ExplorePageState extends State<ExplorePage> {
               const Spacer(),
               FloraStamp('${widget.state.plants.length} FINDS'),
             ]),
-            const SizedBox(height: 28),
-            const Text('Go where\ngreen grows.', style: FloraType.display),
-            const SizedBox(height: 12),
-            Text('Your next favourite plant might be right outside.',
-                style: FloraType.body.copyWith(color: FloraPalette.muted)),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             _HeroStory(
                 onAddPlant: widget.onAddPlant, reduceMotion: reduceMotion),
-            const SizedBox(height: 34),
+            const SizedBox(height: 28),
             Row(children: [
-              Expanded(child: Text('Your finds', style: FloraType.title)),
+              Expanded(child: Text('Pages you kept', style: FloraType.title)),
               TextButton(
                   onPressed: widget.onJournal, child: const Text('See all')),
             ]),
@@ -103,51 +98,45 @@ class _ExplorePageState extends State<ExplorePage> {
               ))
             else
               SizedBox(
-                  height: 170,
+                  height: 185,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: widget.state.plants.length.clamp(0, 8),
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
+                    separatorBuilder: (_, __) => const SizedBox(width: 14),
                     itemBuilder: (context, index) {
                       final plant = widget.state.plants[index];
                       return SizedBox(
-                          width: 132,
+                          width: 142,
                           child: Material(
-                            color: FloraPalette.surface,
-                            borderRadius: BorderRadius.circular(15),
-                            clipBehavior: Clip.antiAlias,
+                            color: Colors.transparent,
                             child: InkWell(
                               onTap: () => widget.onOpenPlant(plant),
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                        child: SizedBox(
-                                            width: double.infinity,
-                                            child: plant.latestVisit == null
-                                                ? const ColoredBox(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: FloraPaperPhoto(
+                                  tape: index.isEven,
+                                  angle: index.isEven ? -2 : 2,
+                                  caption: plant.displayName,
+                                  child: SizedBox(
+                                    height: 128,
+                                    width: double.infinity,
+                                    child: plant.latestVisit == null
+                                        ? const ColoredBox(
+                                            color: FloraPalette.mint,
+                                            child: Icon(Icons.spa_outlined))
+                                        : Image.file(
+                                            File(plant.latestVisit!.imagePath),
+                                            fit: BoxFit.cover,
+                                            cacheWidth: 380,
+                                            errorBuilder: (_, __, ___) =>
+                                                const ColoredBox(
                                                     color: FloraPalette.mint,
-                                                    child: Icon(
-                                                        Icons.spa_outlined))
-                                                : Image.file(
-                                                    File(plant.latestVisit!
-                                                        .imagePath),
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder: (_, __,
-                                                            ___) =>
-                                                        const ColoredBox(
-                                                            color: FloraPalette
-                                                                .mint,
-                                                            child: Icon(Icons
-                                                                .broken_image_outlined))))),
-                                    Padding(
-                                        padding: const EdgeInsets.all(9),
-                                        child: Text(plant.displayName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: FloraType.caption.copyWith(
-                                                color: FloraPalette.ink))),
-                                  ]),
+                                                    child: Icon(Icons
+                                                        .broken_image_outlined)),
+                                          ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ));
                     },
@@ -193,37 +182,57 @@ class _HeroStory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget hero = Container(
-      constraints: const BoxConstraints(minHeight: 286),
-      decoration: BoxDecoration(
-        color: FloraPalette.lilac,
-        borderRadius: BorderRadius.circular(25),
-      ),
-      child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Row(children: [
-              FloraStamp('FIELD NOTE 001'),
-              Spacer(),
-              FloraPressedFlower(size: 128, angle: 8),
-            ]),
-            Text('A little more wonder,\none photo at a time.',
-                style: FloraType.title.copyWith(fontSize: 25)),
-            const SizedBox(height: 8),
-            Text('Spot something interesting? Keep it here.',
-                style: FloraType.body.copyWith(fontSize: 13)),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-                onPressed: onAddPlant,
-                style: FilledButton.styleFrom(
-                    backgroundColor: FloraPalette.lime,
-                    foregroundColor: FloraPalette.ink),
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: const Text('Add a plant')),
-          ])),
-    );
-    if (!reduceMotion) hero = hero.animate().fadeIn(duration: 350.ms);
+    Widget hero = LayoutBuilder(builder: (context, constraints) {
+      return SizedBox(
+        height: 342,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned.fill(
+            top: 15,
+            right: 13,
+            bottom: 11,
+            child: FloraPaperSlip(
+              angle: -1,
+              color: FloraPalette.surface,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const FloraStamp('FIELD NOTES'),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      width: constraints.maxWidth * .59,
+                      child: Text('The world is\nworth keeping.',
+                          style: FloraType.display.copyWith(fontSize: 35)),
+                    ),
+                    const Spacer(),
+                    Text('See a plant you love? Give it a page.',
+                        style: FloraType.body.copyWith(fontSize: 13)),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: onAddPlant,
+                      style: FilledButton.styleFrom(
+                          backgroundColor: FloraPalette.lime,
+                          foregroundColor: FloraPalette.ink),
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: const Text('Add a plant'),
+                    ),
+                  ]),
+            ),
+          ),
+          const Positioned(
+            top: -13,
+            right: -14,
+            child: FloraCutout('scrap_sunflower_cutout.png',
+                width: 148, height: 213, angle: 11),
+          ),
+          const Positioned(
+            right: 1,
+            bottom: -5,
+            child: FloraStamp('TAKE A LOOK', color: FloraPalette.peach),
+          ),
+        ]),
+      );
+    });
+    if (!reduceMotion) hero = hero.animate().fadeIn(duration: 330.ms);
     return hero;
   }
 }
