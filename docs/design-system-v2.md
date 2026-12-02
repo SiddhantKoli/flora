@@ -1,71 +1,58 @@
-# FLORA visual direction: Field Notes
+# FLORA visual direction: Field Frequency
 
-FLORA is a camera-first plant journal. Its interface should feel like a modern
-photo zine made for noticing the city and the outdoors. Plant photos lead;
-labels, progress, and controls support the photos.
+The approved [16-screen concept](concepts/flora-field-frequency-ui-concept.png)
+sets the direction for the Android app. FLORA is a camera-first field journal:
+playful at discovery, quiet when reading personal notes. The interface uses
+scrapbook paper, a pressed-flower accent, violet camera hardware, and a lime
+camera action. Plant photos remain the primary content.
 
 ## Tokens
 
 | Role | Color |
 | --- | --- |
-| Paper | `#F2F4F1` |
-| Ink | `#101B1A` |
+| Paper | `#F8F5F8` |
+| Ink | `#241934` |
 | Surface | `#FFFFFF` |
-| Midnight | `#102B2C` |
-| Signal blue | `#345BFF` |
-| Camera coral | `#FF6A4C` |
-| Soft mint | `#CEE7D5` |
-| Line | `#D7DFDA` |
-| Secondary text | `#53625E` |
+| Night | `#21152F` |
+| Violet action | `#6948E8` |
+| Shutter lime | `#D8F872` |
+| Soft lilac | `#F0E7FF` |
+| Soft mint | `#DCF2D4` |
+| Peach accent | `#FFC5B6` |
+| Muted text | `#62576B` |
+| Dividers | `#E4DBE8` |
 
-Space Grotesk carries display text and section headings. DM Sans carries body
-copy, controls, and form labels. Both font files are bundled so the UI works
-offline; their SIL Open Font License notices live beside the assets.
+Space Grotesk carries large titles, stamps, and the camera wordmark. DM Sans
+carries body text, controls, and captions. Both are bundled for offline use.
 
-## Layout
+## Materials and layout
 
-- The collection opens with a full-bleed editorial leaf image and the latest
-  journal action. Generated artwork is decorative and never represents a
-  verified species.
-- Catalog entries are a concise index, with clearly separate collected and
-  sample states. The user's own photos get the largest visual space.
-- Journal is a vertical photo story: large image, plant name, dated visits.
-- Quests are optional progress strips, with a clear next level and no pressure.
-- Profile reads like a field notebook cover, then recent plants and controls.
-- Camera uses a quiet matte housing and generous square live viewfinder.
-  The shutter and review flow remain explicit: **Add a plant**, manual naming.
+- A shared paper palette and lime camera action connect the main tabs.
+- The camera is assembled from Flutter widgets and painters around the live
+  preview. Its translucent housing, screws, circuit traces, viewfinder guides,
+  and shutter are interface elements, not a screenshot.
+- Personal photos sit in paper frames with small lavender tape details. A
+  generated pressed violet is decorative in onboarding, empty states, profile,
+  and section covers. It is not a species reference or a plant suggestion.
+- Sample catalog entries use distinct glyphs and colors. The eight entries
+  remain illustrative until reviewed imagery and botanical content are ready.
+- Core actions keep their names across the journey: **Add a plant**, **Find
+  plant suggestions**, **Save plant**, and **View in Journal**. The user chooses
+  a name or saves Unknown.
+- Forms, privacy details, and backups use calmer surfaces and readable
+  hierarchy. Decorative elements do not cover controls or user photos.
 
-```text
-Plantdex                 Journal                  Camera
-┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
-│ FLORA        02/08│     │ Your field notes │     │  ←  FIELD CAMERA │
-│ ╔══════════════╗ │     │ ┌──────────────┐ │     │ ┌──────────────┐ │
-│ ║ leaf image   ║ │     │ │ plant photo  │ │     │ │ live preview │ │
-│ ║ Add a plant  ║ │     │ └──────────────┘ │     │ └──────────────┘ │
-│ ╚══════════════╝ │     │ Name / last seen │     │ looks / shutter  │
-│ Browse species   │     │ dated timeline   │     │ review next      │
-└──────────────────┘     └──────────────────┘     └──────────────────┘
-```
+## Motion and accessibility
 
-## Motion
+Motion is limited to a few brief reveals and shutter feedback. It stops when
+Android or FLORA reduced motion is on. Touch targets remain at least 48 dp,
+icon-only actions have labels, text scales with system or FLORA preferences,
+and status is conveyed in words as well as color.
 
-Use `flutter_animate` for brief, action-led transitions: shutter feedback,
-saved-state reveal, tab indicator, and opening a plant story. Most content
-should appear immediately. Motion must stop when Android or FLORA requests
-reduced motion. Typical response: 120–240 ms; a save celebration may run up to
-450 ms. Keep content and touch targets in stable positions.
+## Current limits
 
-## Guardrails
-
-- Keep touch targets at least 48 dp and text readable at larger system sizes.
-- Use semantic labels for icon buttons and never rely on color alone.
-- Preserve photo color and detail; effects are creative treatments only.
-- Keep camera images local. Generated artwork is a visual accent, not a plant
-  identification reference.
-- The old cream/forest/lime card layouts and Atomic Purple camera shell do not
-  appear in the new UI.
-
-Decorative hero prompt: editorial macro botanical still life with a glossy
-dark green leaf, visible veins, droplets, cobalt reflection, warm coral edge,
-deep midnight teal background, negative space for UI copy, no text or logo.
-Generated with the built-in image generation tool.
+The concept board shows a possible fuller Plantdex and richer plant imagery.
+The running app still uses the small illustrative sample catalog and locally
+stored user photos. Live camera and filter performance need physical Android
+device checks. Suggestions are model guesses and require the configured cloud
+endpoint; they are never automatic identifications.

@@ -40,13 +40,13 @@ Plant names are confirmed by the user. Pl@ntNet suggestions are model guesses, n
 - Cloud backup and account sign-in. Exporting and restoring a local backup file can transfer data, but unsaved local data may be lost on uninstall or device loss.
 - Social features, notifications, and a more developed progression and reward system.
 
-The Field Notes redesign uses photographic layouts, bundled Space Grotesk and DM Sans fonts, paper and midnight surfaces, signal blue and coral accents, and short optional `flutter_animate` transitions. Explore, Journal, Quests, profile, camera, review, and settings follow this visual system. The decorative leaf image on Explore was generated for FLORA and is not a plant identification reference. Settings is available from Profile.
+The Field Frequency redesign uses scrapbook photo frames, pressed-flower artwork, violet and lime accents, bundled Space Grotesk and DM Sans fonts, and short optional `flutter_animate` transitions. Explore, Journal, Quests, profile, camera, review, settings, backup, and onboarding share this visual system. The [16-screen concept board](docs/concepts/flora-field-frequency-ui-concept.png) guided the redesign; it also contains aspirational layouts and content that are not all in the running app. Decorative artwork is not a plant identification reference. Settings is available from Profile.
 
-Field Cam is built from Flutter widgets and painting around a live camera preview. Camera looks are creative effects inspired by the general feel of compact digital cameras. They are not official Canon or Sony modes. The live preview approximates the saved treatment; grain appears only after capture. Camera behavior and image processing still need testing on physical devices, especially lower-end phones.
+Field Cam is built from Flutter widgets and painting around a live camera preview, including its translucent violet housing and controls. Camera looks are creative effects inspired by the general feel of compact digital cameras. They are not official Canon or Sony modes. The live preview approximates the saved treatment; grain appears only after capture. Camera behavior and image processing still need testing on physical devices, especially lower-end phones.
 
 ## Screenshots
 
-Captured on the Android emulator after the Field Notes redesign:
+Captured on the Android emulator after the Field Frequency redesign:
 
 <img src="docs/screenshots/explore.png" alt="Explore" width="220" />
 <img src="docs/screenshots/journal.png" alt="Journal" width="220" />
