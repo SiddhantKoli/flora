@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../data/backup_service.dart';
 import '../../data/game_store.dart';
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 
 class BackupPage extends StatefulWidget {
   const BackupPage({super.key, required this.onRestored});
@@ -90,9 +91,12 @@ class _BackupPageState extends State<BackupPage> {
                 style: FloraType.title.copyWith(fontSize: 21))),
         body: SafeArea(
             child: ListView(padding: const EdgeInsets.all(20), children: [
-          const Text('YOUR ARCHIVE', style: FloraType.caption),
-          const SizedBox(height: 8),
-          const Text('Keep your\nfield notes.', style: FloraType.display),
+          Row(children: [
+            const Expanded(
+                child:
+                    Text('Keep your\nfield notes.', style: FloraType.display)),
+            const FloraPressedFlower(size: 106, angle: -6),
+          ]),
           const SizedBox(height: 8),
           Text(
               'FLORA keeps your photos and progress on this phone. Save a backup before reinstalling or changing devices.',
@@ -106,7 +110,7 @@ class _BackupPageState extends State<BackupPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Icon(Icons.save_alt_rounded,
-                            size: 30, color: FloraPalette.mint),
+                            size: 30, color: FloraPalette.lime),
                         const SizedBox(height: 12),
                         Text('Export journal',
                             style:
@@ -118,6 +122,9 @@ class _BackupPageState extends State<BackupPage> {
                         const SizedBox(height: 16),
                         FilledButton(
                             onPressed: busy ? null : export,
+                            style: FilledButton.styleFrom(
+                                backgroundColor: FloraPalette.lime,
+                                foregroundColor: FloraPalette.ink),
                             child: const Text('Save backup file')),
                       ]))),
           const SizedBox(height: 12),
