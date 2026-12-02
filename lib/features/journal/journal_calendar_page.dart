@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../data/game_store.dart';
 import '../../data/observation.dart';
 import '../../ui/flora_design.dart';
+import '../../ui/flora_scrapbook.dart';
 
 class JournalCalendarPage extends StatefulWidget {
   const JournalCalendarPage({
@@ -66,9 +67,11 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
         child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             children: [
-              const Text('YOUR DAYS OUT', style: FloraType.caption),
-              const SizedBox(height: 8),
-              const Text('Every little\ndiscovery.', style: FloraType.display),
+              Row(children: [
+                const Expanded(
+                    child: Text('Your days\nout.', style: FloraType.display)),
+                const FloraPressedFlower(size: 91, angle: 9),
+              ]),
               const SizedBox(height: 12),
               Text('Tap a marked day to revisit its field notes.',
                   style: FloraType.body.copyWith(color: FloraPalette.muted)),
@@ -87,7 +90,7 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
                     icon: const Icon(Icons.chevron_right_rounded)),
               ]),
               const SizedBox(height: 12),
-          Row(children: [
+              Row(children: [
                 for (final label in ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
                   Expanded(
                       child:
@@ -115,9 +118,9 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
                     selected: active,
                     child: Material(
                       color: active
-                          ? FloraPalette.ink
+                          ? FloraPalette.lime
                           : count > 0
-                              ? FloraPalette.mint
+                              ? FloraPalette.lilac
                               : FloraPalette.surface,
                       borderRadius: BorderRadius.circular(12),
                       child: InkWell(
@@ -131,9 +134,7 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
                                 children: [
                               Text('$dayNumber',
                                   style: FloraType.body.copyWith(
-                                      color: active
-                                          ? Colors.white
-                                          : FloraPalette.ink,
+                                      color: FloraPalette.ink,
                                       fontWeight: count > 0
                                           ? FontWeight.w800
                                           : FontWeight.w500)),
@@ -143,7 +144,7 @@ class _JournalCalendarPageState extends State<JournalCalendarPage> {
                                     height: 4,
                                     decoration: BoxDecoration(
                                         color: active
-                                            ? FloraPalette.coral
+                                            ? FloraPalette.ink
                                             : FloraPalette.signal,
                                         shape: BoxShape.circle)),
                             ])),
