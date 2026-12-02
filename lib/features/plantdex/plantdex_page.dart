@@ -48,12 +48,25 @@ class _PlantdexPageState extends State<PlantdexPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
           children: [
-            Row(children: [
-              const Expanded(
-                  child: Text('Your little\nfield guide.',
-                      style: FloraType.display)),
-              FloraStamp('${widget.state.plants.length} KEPT'),
-            ]),
+            SizedBox(
+              height: 160,
+              child: Stack(children: [
+                const Positioned(
+                    left: 0,
+                    top: 22,
+                    child: Text('Your little\nfield guide.',
+                        style: FloraType.display)),
+                const Positioned(
+                    top: -8,
+                    right: 2,
+                    child: FloraCutout('scrap_leaf_cutout.png',
+                        width: 92, height: 137, angle: 9)),
+                Positioned(
+                    right: 4,
+                    bottom: 5,
+                    child: FloraStamp('${widget.state.plants.length} KEPT')),
+              ]),
+            ),
             const SizedBox(height: 10),
             Text('Your photos first. Browse the sample guide too.',
                 style: FloraType.body.copyWith(color: FloraPalette.muted)),
@@ -261,7 +274,9 @@ class _EmptyPlants extends StatelessWidget {
         decoration: BoxDecoration(
             color: FloraPalette.lilac, borderRadius: BorderRadius.circular(20)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Center(child: FloraPressedFlower(size: 210)),
+          const Center(
+              child: FloraCutout('scrap_sunflower_cutout.png',
+                  width: 170, height: 210, angle: 7)),
           Text('Your first plant goes here.', style: FloraType.title),
           const SizedBox(height: 7),
           Text('Take a photo in FLORA to start your Plantdex.',

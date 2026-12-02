@@ -51,7 +51,13 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
           sliver: SliverList(
               delegate: SliverChildListDelegate([
-            const Text('Everything\nyou’ve met.', style: FloraType.display),
+            Row(children: [
+              Expanded(
+                  child: Text('Your field\njournal.',
+                      style: FloraType.display.copyWith(fontSize: 38))),
+              const FloraCutout('scrap_burgundy_cutout.png',
+                  width: 103, height: 113, angle: 8),
+            ]),
             const SizedBox(height: 10),
             Text('Photos, notes and all the little things you noticed.',
                 style: FloraType.body.copyWith(color: FloraPalette.muted)),
@@ -161,7 +167,9 @@ class _EmptyJournal extends StatelessWidget {
         decoration: BoxDecoration(
             color: FloraPalette.lilac, borderRadius: BorderRadius.circular(22)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Center(child: FloraPressedFlower(size: 230)),
+          const Center(
+              child: FloraCutout('scrap_leaf_cutout.png',
+                  width: 190, height: 230, angle: -7)),
           Text('No plants yet.', style: FloraType.title),
           const SizedBox(height: 8),
           Text('Take a photo to start your field journal.',

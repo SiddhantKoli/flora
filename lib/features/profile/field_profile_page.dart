@@ -34,7 +34,12 @@ class FieldProfilePage extends StatelessWidget {
     return ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 38),
         children: [
-          Text('Your\nfield file.', style: FloraType.display),
+          Row(children: [
+            const Expanded(
+                child: Text('Your\nfield file.', style: FloraType.display)),
+            const FloraCutout('scrap_leaf_cutout.png',
+                width: 95, height: 124, angle: 8),
+          ]),
           const SizedBox(height: 25),
           Row(children: [
             Container(
@@ -44,7 +49,8 @@ class FieldProfilePage extends StatelessWidget {
                     color: FloraPalette.lilac,
                     borderRadius: BorderRadius.circular(17)),
                 child: Stack(children: [
-                  const FloraPressedFlower(size: 78),
+                  const FloraCutout('scrap_burgundy_cutout.png',
+                      width: 78, height: 78),
                   Positioned(
                       right: 0,
                       bottom: 0,
