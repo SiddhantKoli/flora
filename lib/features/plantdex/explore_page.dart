@@ -267,17 +267,15 @@ class _HeroStory extends StatelessWidget {
         color: FloraPalette.lilac,
         borderRadius: BorderRadius.circular(25),
       ),
-      child: Stack(clipBehavior: Clip.none, children: [
-        const Positioned(
-            right: -12,
-            top: -8,
-            child: FloraPressedFlower(size: 240, angle: 12)),
-        const Positioned(
-            top: 18, left: 18, child: FloraStamp('FIELD NOTE 001')),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 120, 20, 20),
+      child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Row(children: [
+              FloraStamp('FIELD NOTE 001'),
+              Spacer(),
+              FloraPressedFlower(size: 128, angle: 8),
+            ]),
             Text('A little more wonder,\none photo at a time.',
                 style: FloraType.title.copyWith(fontSize: 25)),
             const SizedBox(height: 8),
@@ -291,9 +289,7 @@ class _HeroStory extends StatelessWidget {
                     foregroundColor: FloraPalette.ink),
                 icon: const Icon(Icons.photo_camera_outlined),
                 label: const Text('Add a plant')),
-          ]),
-        ),
-      ]),
+          ])),
     );
     if (!reduceMotion) hero = hero.animate().fadeIn(duration: 350.ms);
     return hero;
