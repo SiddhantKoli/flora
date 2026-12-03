@@ -29,14 +29,23 @@ class ProgressPage extends StatelessWidget {
             const Expanded(
                 child: Text('Little\nwins.', style: FloraType.display)),
             const FloraCutout('scrap_burgundy_cutout.png',
-                width: 112, height: 116, angle: 9),
+                width: 82, height: 86, angle: 9),
           ]),
           const SizedBox(height: 10),
           Text('The little things you notice add up.',
               style: FloraType.body.copyWith(color: FloraPalette.muted)),
-          const SizedBox(height: 28),
+          const SizedBox(height: 18),
           progress,
-          const SizedBox(height: 34),
+          const SizedBox(height: 11),
+          Text(
+            state.dailyProgress == 0
+                ? 'Next: save a catalog plant you photographed today.'
+                : !state.dailyClaimed
+                    ? 'Next: claim your A new leaf reward below.'
+                    : 'Next: keep your journal growing at your own pace.',
+            style: FloraType.caption.copyWith(color: FloraPalette.signal),
+          ),
+          const SizedBox(height: 22),
           const Row(children: [
             Expanded(child: Text('Side quests', style: FloraType.title)),
             FloraStamp('NO PRESSURE'),
@@ -45,7 +54,7 @@ class ProgressPage extends StatelessWidget {
           Text('Optional detours. Your journal is always the main thing.',
               style: FloraType.body
                   .copyWith(color: FloraPalette.muted, fontSize: 13)),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           _QuestRow(
               icon: Icons.today_outlined,
               title: 'A new leaf',
@@ -103,17 +112,15 @@ class _LevelPanel extends StatelessWidget {
                   Text('Level $level',
                       style:
                           FloraType.caption.copyWith(color: FloraPalette.lime)),
-                  const SizedBox(height: 6),
-                  Text('$xp',
+                  const SizedBox(height: 4),
+                  Text('$xp XP',
                       style: FloraType.display
-                          .copyWith(fontSize: 65, color: Colors.white)),
-                  Text('total XP',
-                      style: FloraType.body.copyWith(color: Colors.white)),
+                          .copyWith(fontSize: 37, color: Colors.white)),
                 ])),
             const FloraCutout('scrap_daisy_stamp.png',
-                width: 106, height: 78, angle: 8),
+                width: 78, height: 60, angle: 8),
           ]),
-          const SizedBox(height: 24),
+          const SizedBox(height: 14),
           ClipRRect(
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
