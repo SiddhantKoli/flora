@@ -34,18 +34,51 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
   String search = '';
   bool unknownOnly = false;
 
+  Future<void> openPlant(PersonalPlant plant) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => PersonalPlantPage(
+            plantId: plant.id,
+            onChanged: widget.onChanged,
+            onAddVisit: widget.onAddVisit,
+            onOpenVisit: widget.onOpenVisit)));
+    await widget.onChanged();
+  }
+
+  Future<void> openVisit(Observation visit) async {
+    await widget.onOpenVisit(visit);
+    await widget.onChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final plants = widget.state.plants.where((plant) {
+    final query = search.trim().toLowerCase();
+    final visits = widget.state.observations.where((visit) {
+      final plant = widget.state.plantById(visit.plantId);
+      if (plant == null) return false;
       if (unknownOnly &&
-          (plant.speciesId != null || plant.customName.isNotEmpty))
+          (plant.speciesId != null || plant.customName.trim().isNotEmpty)) {
         return false;
-      final query = search.trim().toLowerCase();
-      return '${plant.displayName} ${plant.plantLabel} ${plant.placeLabel} ${plant.visits.map((v) => v.notes).join(' ')}'
+      }
+      return '${plant.displayName} ${plant.plantLabel} ${plant.placeLabel} ${visit.notes}'
           .toLowerCase()
           .contains(query);
-    }).toList();
+    }).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    Widget? featured;
+    if (visits.isNotEmpty) {
+      final visit = visits.first;
+      final plant = widget.state.plantById(visit.plantId)!;
+      featured = _FeaturedVisitCard(
+          visit: visit,
+          plant: plant,
+          onOpenVisit: () => openVisit(visit),
+          onOpenPlant: () => openPlant(plant));
+      if (!reduceMotion) {
+        featured = featured.animate().fadeIn(duration: 280.ms).slideY(
+            begin: .04, end: 0, duration: 280.ms, curve: Curves.easeOut);
+      }
+    }
     return CustomScrollView(slivers: [
       SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
@@ -59,17 +92,17 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                   width: 103, height: 113, angle: 8),
             ]),
             const SizedBox(height: 10),
-            Text('Photos, notes and all the little things you noticed.',
+            Text('Every visit, photo and note in date order.',
                 style: FloraType.body.copyWith(color: FloraPalette.muted)),
             const SizedBox(height: 24),
             Row(children: [
-              Text('${widget.state.plants.length} plants',
+              Text('${widget.state.observations.length} visits',
                   style: FloraType.title.copyWith(fontSize: 20)),
               const SizedBox(width: 10),
               const Icon(Icons.auto_awesome,
                   size: 13, color: FloraPalette.signal),
               const SizedBox(width: 10),
-              Text('${widget.state.observations.length} visits',
+              Text('${widget.state.plants.length} plants kept',
                   style: FloraType.body.copyWith(color: FloraPalette.muted)),
             ]),
             const SizedBox(height: 14),
@@ -84,56 +117,53 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
               label: const Text('View visit calendar'),
             ),
             const SizedBox(height: 18),
-            if (widget.state.plants.isEmpty)
+            if (widget.state.observations.isEmpty)
               _EmptyJournal(onAddPlant: widget.onAddPlant)
             else ...[
               TextField(
                   onChanged: (value) => setState(() => search = value),
                   decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.search_rounded),
-                      labelText: 'Search your plants',
+                      labelText: 'Search visits',
                       hintText: 'Name, place, or note')),
               const SizedBox(height: 14),
               Row(children: [
-                _filter('All plants', false),
+                _filter('All visits', false),
                 const SizedBox(width: 8),
                 _filter('Unknown', true),
               ]),
               const SizedBox(height: 18),
-              if (plants.isEmpty)
+              if (visits.isEmpty)
                 Padding(
                     padding: const EdgeInsets.all(24),
                     child: Center(
-                        child: Text('No plants match. Try another search.',
-                            style: FloraType.body))),
+                        child: Text('No visits match. Try another search.',
+                            style: FloraType.body)))
+              else ...[
+                Text('Latest page', style: FloraType.title),
+                const SizedBox(height: 14),
+                featured!,
+                if (visits.length > 1) ...[
+                  const SizedBox(height: 28),
+                  Text('Earlier pages', style: FloraType.title),
+                ],
+              ],
             ],
           ]))),
       SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
           sliver: SliverList.builder(
-              itemCount: plants.length,
+              itemCount: visits.length > 1 ? visits.length - 1 : 0,
               itemBuilder: (context, index) {
-                final plant = plants[index];
-                Widget card = Padding(
-                    padding: const EdgeInsets.only(bottom: 28),
-                    child: _PlantCard(
+                final visit = visits[index + 1];
+                final plant = widget.state.plantById(visit.plantId)!;
+                return Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _VisitRow(
+                        visit: visit,
                         plant: plant,
-                        onTap: () async {
-                          await Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => PersonalPlantPage(
-                                  plantId: plant.id,
-                                  onChanged: widget.onChanged,
-                                  onAddVisit: widget.onAddVisit,
-                                  onOpenVisit: widget.onOpenVisit)));
-                          await widget.onChanged();
-                        }));
-                if (!reduceMotion && index == 0) {
-                  card = card
-                      .animate()
-                      .fadeIn(duration: 300.ms)
-                      .slideY(begin: .04, end: 0, duration: 300.ms);
-                }
-                return card;
+                        onOpenVisit: () => openVisit(visit),
+                        onOpenPlant: () => openPlant(plant)));
               })),
     ]);
   }
@@ -186,64 +216,130 @@ class _EmptyJournal extends StatelessWidget {
       );
 }
 
-class _PlantCard extends StatelessWidget {
-  const _PlantCard({required this.plant, required this.onTap});
+class _FeaturedVisitCard extends StatelessWidget {
+  const _FeaturedVisitCard(
+      {required this.visit,
+      required this.plant,
+      required this.onOpenVisit,
+      required this.onOpenPlant});
+  final Observation visit;
   final PersonalPlant plant;
-  final VoidCallback onTap;
+  final VoidCallback onOpenVisit;
+  final VoidCallback onOpenPlant;
 
   @override
   Widget build(BuildContext context) {
-    final date = plant.lastSeenAt.toLocal();
-    return Material(
-        color: Colors.transparent,
-        child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              FloraPaperPhoto(
-                  angle: plant.id.hashCode.isEven ? -.7 : .7,
-                  tape: true,
-                  caption:
-                      '${date.day}/${date.month}/${date.year} · ${plant.visits.length} ${plant.visits.length == 1 ? 'visit' : 'visits'}',
-                  child: AspectRatio(
-                      aspectRatio: 1.35,
-                      child: plant.latestVisit == null
-                          ? const ColoredBox(
-                              color: FloraPalette.mint,
-                              child: Icon(Icons.spa_outlined, size: 68))
-                          : Image.file(File(plant.latestVisit!.imagePath),
-                              fit: BoxFit.cover,
-                              cacheWidth: 1100,
-                              errorBuilder: (_, __, ___) => const ColoredBox(
-                                  color: FloraPalette.mint,
-                                  child: Center(
-                                      child: Icon(Icons.broken_image_outlined,
-                                          size: 46)))))),
-              const SizedBox(height: 14),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(plant.displayName, style: FloraType.title),
-                      if (plant.nickname.isNotEmpty)
-                        Text(plant.plantLabel, style: FloraType.caption),
-                      const SizedBox(height: 4),
-                      Text(
-                          '${plant.visits.length} ${plant.visits.length == 1 ? 'visit' : 'visits'}'
-                          '${plant.placeLabel.isEmpty ? '' : '  /  ${plant.placeLabel}'}',
-                          style: FloraType.body.copyWith(
-                              color: FloraPalette.muted, fontSize: 13)),
-                    ])),
-                const Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: Icon(Icons.arrow_outward_rounded,
-                        color: FloraPalette.signal, size: 25)),
-              ]),
-              const SizedBox(height: 18),
-              const Divider(height: 1, color: FloraPalette.line),
-            ])));
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(visit.createdAt.toLocal());
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Semantics(
+        button: true,
+        label: 'Open $date visit of ${plant.displayName}',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onOpenVisit,
+            child: FloraPaperPhoto(
+              tape: true,
+              angle: -.7,
+              caption:
+                  '$date · ${visit.allImagePaths.length} ${visit.allImagePaths.length == 1 ? 'photo' : 'photos'}',
+              child: AspectRatio(
+                aspectRatio: 1.55,
+                child: Image.file(File(visit.imagePath),
+                    fit: BoxFit.cover,
+                    cacheWidth: 1000,
+                    errorBuilder: (_, __, ___) => const ColoredBox(
+                        color: FloraPalette.mint,
+                        child: Icon(Icons.broken_image_outlined))),
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 14),
+      Text(plant.displayName, style: FloraType.title),
+      if (visit.notes.trim().isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Text(visit.notes.trim(),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: FloraType.body.copyWith(color: FloraPalette.muted)),
+      ],
+      Row(children: [
+        if (plant.placeLabel.isNotEmpty)
+          Expanded(
+              child: Text(plant.placeLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: FloraType.caption))
+        else
+          const Spacer(),
+        TextButton(onPressed: onOpenPlant, child: const Text('Plant page')),
+      ]),
+    ]);
+  }
+}
+
+class _VisitRow extends StatelessWidget {
+  const _VisitRow(
+      {required this.visit,
+      required this.plant,
+      required this.onOpenVisit,
+      required this.onOpenPlant});
+  final Observation visit;
+  final PersonalPlant plant;
+  final VoidCallback onOpenVisit;
+  final VoidCallback onOpenPlant;
+
+  @override
+  Widget build(BuildContext context) {
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(visit.createdAt.toLocal());
+    return FloraPaperSlip(
+        child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onOpenVisit,
+        child: Row(children: [
+          ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.file(File(visit.imagePath),
+                  width: 78,
+                  height: 78,
+                  fit: BoxFit.cover,
+                  cacheWidth: 240,
+                  errorBuilder: (_, __, ___) => const SizedBox(
+                      width: 78,
+                      height: 78,
+                      child: Icon(Icons.broken_image_outlined)))),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(date, style: FloraType.caption),
+                Text(plant.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        FloraType.body.copyWith(fontWeight: FontWeight.w800)),
+                Text(
+                    visit.notes.trim().isEmpty
+                        ? '${visit.allImagePaths.length} ${visit.allImagePaths.length == 1 ? 'photo' : 'photos'}'
+                        : visit.notes.trim(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FloraType.caption),
+              ])),
+          IconButton(
+              tooltip: 'Open ${plant.displayName} plant page',
+              onPressed: onOpenPlant,
+              icon: const Icon(Icons.arrow_outward_rounded,
+                  color: FloraPalette.signal)),
+        ]),
+      ),
+    ));
   }
 }
 
