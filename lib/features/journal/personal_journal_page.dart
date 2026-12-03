@@ -95,16 +95,19 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
             Text('Every visit, photo and note in date order.',
                 style: FloraType.body.copyWith(color: FloraPalette.muted)),
             const SizedBox(height: 24),
-            Row(children: [
-              Text('${widget.state.observations.length} visits',
-                  style: FloraType.title.copyWith(fontSize: 20)),
-              const SizedBox(width: 10),
-              const Icon(Icons.auto_awesome,
-                  size: 13, color: FloraPalette.signal),
-              const SizedBox(width: 10),
-              Text('${widget.state.plants.length} plants kept',
-                  style: FloraType.body.copyWith(color: FloraPalette.muted)),
-            ]),
+            Wrap(
+                spacing: 10,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text('${widget.state.observations.length} visits',
+                      style: FloraType.title.copyWith(fontSize: 20)),
+                  const Icon(Icons.auto_awesome,
+                      size: 13, color: FloraPalette.signal),
+                  Text('${widget.state.plants.length} plants kept',
+                      style:
+                          FloraType.body.copyWith(color: FloraPalette.muted)),
+                ]),
             const SizedBox(height: 14),
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(

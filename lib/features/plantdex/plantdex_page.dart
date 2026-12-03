@@ -59,26 +59,18 @@ class _PlantdexPageState extends State<PlantdexPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 36),
           children: [
-            SizedBox(
-              height: 160,
-              child: Stack(children: [
-                const Positioned(
-                    left: 0,
-                    top: 22,
-                    child: Text('Your little\nfield guide.',
-                        style: FloraType.display)),
-                const Positioned(
-                    top: -8,
-                    right: 2,
-                    child: FloraCutout('scrap_leaf_cutout.png',
-                        width: 92, height: 137, angle: 9)),
-                Positioned(
-                    right: 4,
-                    bottom: 5,
-                    child: FloraStamp('${widget.state.plants.length} KEPT')),
-              ]),
-            ),
-            const SizedBox(height: 10),
+            Row(children: [
+              const Expanded(
+                  child: Text('Your little\nfield guide.',
+                      style: FloraType.display)),
+              const SizedBox(width: 8),
+              const FloraCutout('scrap_leaf_cutout.png',
+                  width: 72, height: 102, angle: 9),
+            ]),
+            Align(
+                alignment: Alignment.centerRight,
+                child: FloraStamp('${widget.state.plants.length} KEPT')),
+            const SizedBox(height: 14),
             Text('Your photos first. Browse the sample guide too.',
                 style: FloraType.body.copyWith(color: FloraPalette.muted)),
             const SizedBox(height: 22),
