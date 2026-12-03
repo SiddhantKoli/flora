@@ -14,19 +14,27 @@ class PlantdexPage extends StatefulWidget {
     required this.state,
     required this.onAddPlant,
     required this.onOpenPlant,
+    this.showSampleGuide = false,
   });
 
   final GameSnapshot state;
   final VoidCallback onAddPlant;
   final ValueChanged<PersonalPlant> onOpenPlant;
+  final bool showSampleGuide;
 
   @override
   State<PlantdexPage> createState() => _PlantdexPageState();
 }
 
 class _PlantdexPageState extends State<PlantdexPage> {
-  bool myPlants = true;
+  late bool myPlants;
   String query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    myPlants = !widget.showSampleGuide;
+  }
 
   @override
   Widget build(BuildContext context) {
