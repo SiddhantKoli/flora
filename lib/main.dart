@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -162,10 +163,18 @@ class _FloraAppState extends State<FloraApp> {
                                   borderRadius: BorderRadius.circular(22)),
                               child: Stack(children: [
                                 Center(child: _speciesArt(species)),
-                                const Positioned(
+                                Positioned(
                                     top: 12,
                                     right: 12,
-                                    child: FloraStamp('NEW FIND')),
+                                    child: MediaQuery.disableAnimationsOf(
+                                            context)
+                                        ? const FloraStamp('NEW FIND')
+                                        : const FloraStamp('NEW FIND')
+                                            .animate()
+                                            .scale(
+                                                begin: const Offset(1.25, 1.25),
+                                                duration: 300.ms,
+                                                curve: Curves.easeOutBack)),
                               ])),
                           const SizedBox(height: 20),
                           Text(
@@ -703,6 +712,7 @@ class _ReviewPageState extends State<ReviewPage> {
               const SizedBox(height: 10),
               FloraPaperPhoto(
                   tape: true,
+                  caption: 'FLORA CAM  ·  ${lookById(photo.lookId).name}',
                   child: Image.file(
                       File(showOriginal
                           ? photo.originalPath
