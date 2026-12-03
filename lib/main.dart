@@ -420,7 +420,6 @@ class _FloraAppState extends State<FloraApp> {
           ExplorePage(
               state: state,
               onAddPlant: () => scan(),
-              onJournal: () => setState(() => tab = 1),
               onOpenPlant: (plant) => navigatorKey.currentState!.push(
                   MaterialPageRoute(
                       builder: (_) => PersonalPlantPage(

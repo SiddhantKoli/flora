@@ -15,22 +15,21 @@ class ExplorePage extends StatefulWidget {
       {super.key,
       required this.state,
       required this.onAddPlant,
-      required this.onOpenPlant,
-      required this.onJournal});
+      required this.onOpenPlant});
   final GameSnapshot state;
   final VoidCallback onAddPlant;
   final ValueChanged<PersonalPlant> onOpenPlant;
-  final VoidCallback onJournal;
 
   @override
   State<ExplorePage> createState() => _ExplorePageState();
 }
 
 class _ExplorePageState extends State<ExplorePage> {
-  void openPlantdex() => Navigator.of(context).push(
+  void openPlantdex({bool sampleGuide = false}) => Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => PlantdexPage(
             state: widget.state,
+            showSampleGuide: sampleGuide,
             onAddPlant: () {
               Navigator.of(context).pop();
               widget.onAddPlant();
@@ -72,9 +71,8 @@ class _ExplorePageState extends State<ExplorePage> {
                 onAddPlant: widget.onAddPlant, reduceMotion: reduceMotion),
             const SizedBox(height: 28),
             Row(children: [
-              Expanded(child: Text('Pages you kept', style: FloraType.title)),
-              TextButton(
-                  onPressed: widget.onJournal, child: const Text('See all')),
+              Expanded(child: Text('Your plants', style: FloraType.title)),
+              TextButton(onPressed: openPlantdex, child: const Text('See all')),
             ]),
             const SizedBox(height: 10),
             if (widget.state.plants.isEmpty)
@@ -143,9 +141,10 @@ class _ExplorePageState extends State<ExplorePage> {
                   )),
             const SizedBox(height: 34),
             Row(children: [
-              Expanded(child: Text('The Plantdex', style: FloraType.title)),
+              Expanded(child: Text('Sample guide', style: FloraType.title)),
               TextButton(
-                  onPressed: openPlantdex, child: const Text('Open Plantdex')),
+                  onPressed: () => openPlantdex(sampleGuide: true),
+                  child: const Text('Open guide')),
             ]),
             const SizedBox(height: 6),
             Text(
@@ -167,9 +166,9 @@ class _ExplorePageState extends State<ExplorePage> {
             }),
             const SizedBox(height: 6),
             OutlinedButton.icon(
-                onPressed: openPlantdex,
+                onPressed: () => openPlantdex(sampleGuide: true),
                 icon: const Icon(Icons.menu_book_outlined),
-                label: const Text('Browse all plants')),
+                label: const Text('Browse sample guide')),
           ]))),
     ]);
   }
