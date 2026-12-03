@@ -697,6 +697,24 @@ class _ReviewPageState extends State<ReviewPage> {
             .toLowerCase()
             .contains(search.toLowerCase()))
         .toList();
+    Widget photoPrint = FloraPaperPhoto(
+        tape: true,
+        caption: 'FLORA CAM  ·  ${lookById(photo.lookId).name}',
+        child: Image.file(
+            File(showOriginal ? photo.originalPath : photo.displayPath),
+            height: 285,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            cacheWidth: 1000,
+            errorBuilder: (_, __, ___) => const SizedBox(
+                height: 285,
+                child: Center(child: Text('Photo preview unavailable')))));
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      photoPrint = photoPrint.animate().fadeIn(duration: 220.ms).scale(
+          begin: const Offset(.96, .96),
+          duration: 280.ms,
+          curve: Curves.easeOut);
+    }
     return Scaffold(
       appBar: AppBar(
           title: Text(
@@ -710,21 +728,7 @@ class _ReviewPageState extends State<ReviewPage> {
                 children: [
               const Text('YOUR PHOTO', style: FloraType.caption),
               const SizedBox(height: 10),
-              FloraPaperPhoto(
-                  tape: true,
-                  caption: 'FLORA CAM  ·  ${lookById(photo.lookId).name}',
-                  child: Image.file(
-                      File(showOriginal
-                          ? photo.originalPath
-                          : photo.displayPath),
-                      height: 285,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      cacheWidth: 1000,
-                      errorBuilder: (_, __, ___) => const SizedBox(
-                          height: 285,
-                          child: Center(
-                              child: Text('Photo preview unavailable'))))),
+              photoPrint,
               const SizedBox(height: 10),
               Text('${extraPhotos.length + 1} of 5 views · Same plant only',
                   style: FloraType.caption),
