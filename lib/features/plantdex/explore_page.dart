@@ -183,8 +183,9 @@ class _HeroStory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget hero = LayoutBuilder(builder: (context, constraints) {
+      final textScale = MediaQuery.textScalerOf(context).scale(1);
       return SizedBox(
-        height: 342,
+        height: 258 + (textScale - 1).clamp(0.0, 1.0).toDouble() * 95,
         child: Stack(clipBehavior: Clip.none, children: [
           Positioned.fill(
             top: 15,
@@ -197,16 +198,16 @@ class _HeroStory extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const FloraStamp('FIELD NOTES'),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 15),
                     SizedBox(
-                      width: constraints.maxWidth * .59,
-                      child: Text('The world is\nworth keeping.',
-                          style: FloraType.display.copyWith(fontSize: 35)),
+                      width: constraints.maxWidth * .62,
+                      child: Text('Keep what\nyou notice.',
+                          style: FloraType.display.copyWith(fontSize: 29)),
                     ),
                     const Spacer(),
-                    Text('See a plant you love? Give it a page.',
+                    Text('Every find starts with a photo.',
                         style: FloraType.body.copyWith(fontSize: 13)),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     FilledButton.icon(
                       onPressed: onAddPlant,
                       style: FilledButton.styleFrom(
@@ -222,7 +223,7 @@ class _HeroStory extends StatelessWidget {
             top: -13,
             right: -14,
             child: FloraCutout('scrap_sunflower_cutout.png',
-                width: 148, height: 213, angle: 11),
+                width: 116, height: 165, angle: 11),
           ),
           const Positioned(
             right: 1,
