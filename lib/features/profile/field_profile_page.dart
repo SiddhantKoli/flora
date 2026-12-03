@@ -83,9 +83,7 @@ class FieldProfilePage extends StatelessWidget {
           const Align(
               alignment: Alignment.centerLeft,
               child: FloraStamp('LOCAL EXPLORER')),
-          const SizedBox(height: 25),
-          record,
-          const SizedBox(height: 30),
+          const SizedBox(height: 18),
           Row(children: [
             Expanded(child: Text('Recent pages', style: FloraType.title)),
             TextButton(onPressed: onJournal, child: const Text('Open journal')),
@@ -95,8 +93,27 @@ class FieldProfilePage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(0, 10, 0, 20),
                 child: Text('Your first plant will start your story here.',
                     style: FloraType.body.copyWith(color: FloraPalette.muted)))
-          else
-            ...state.plants.take(3).map((plant) => Material(
+          else ...[
+            if (state.plants.first.latestVisit != null)
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 8, 2, 14),
+                  child: InkWell(
+                      onTap: onJournal,
+                      child: FloraPaperPhoto(
+                          tape: true,
+                          caption: state.plants.first.displayName,
+                          child: Image.file(
+                              File(state.plants.first.latestVisit!.imagePath),
+                              width: double.infinity,
+                              height: 155,
+                              fit: BoxFit.cover,
+                              cacheWidth: 900,
+                              errorBuilder: (_, __, ___) => const SizedBox(
+                                  height: 155,
+                                  child: Center(
+                                      child: Icon(
+                                          Icons.broken_image_outlined))))))),
+            ...state.plants.skip(1).take(2).map((plant) => Material(
                 color: Colors.transparent,
                 child: InkWell(
                     onTap: onJournal,
@@ -139,7 +156,10 @@ class FieldProfilePage extends StatelessWidget {
                           const Icon(Icons.arrow_outward_rounded,
                               color: FloraPalette.signal, size: 21),
                         ]))))),
-          const SizedBox(height: 16),
+          ],
+          const SizedBox(height: 20),
+          record,
+          const SizedBox(height: 26),
           Text('Small wins', style: FloraType.title),
           const SizedBox(height: 13),
           _BadgeLine(
