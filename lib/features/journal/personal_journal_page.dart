@@ -34,6 +34,7 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
   String search = '';
   bool unknownOnly = false;
   bool notesOnly = false;
+  bool multiPhotoOnly = false;
   bool oldestFirst = false;
 
   Future<void> openPlant(PersonalPlant plant) async {
@@ -63,6 +64,7 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
         return false;
       }
       if (notesOnly && visit.notes.trim().isEmpty) return false;
+      if (multiPhotoOnly && visit.allImagePaths.length < 2) return false;
       final date = visit.createdAt.toLocal();
       final dateSearch =
           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -146,6 +148,11 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                     selected: notesOnly,
                     onSelected: (selected) =>
                         setState(() => notesOnly = selected)),
+                FilterChip(
+                    label: const Text('Multiple photos'),
+                    selected: multiPhotoOnly,
+                    onSelected: (selected) =>
+                        setState(() => multiPhotoOnly = selected)),
                 ActionChip(
                     avatar: const Icon(Icons.swap_vert_rounded, size: 18),
                     label: Text(oldestFirst ? 'Oldest first' : 'Newest first'),
