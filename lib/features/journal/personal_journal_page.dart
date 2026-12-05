@@ -373,6 +373,8 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
   bool loading = true;
   bool pinBusy = false;
   String? pinError;
+  String? compareBeforeId;
+  String? compareAfterId;
 
   @override
   void initState() {
@@ -432,6 +434,14 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
           appBar: AppBar(),
           body: const Center(
               child: Text('This plant is no longer in your journal.')));
+    final beforeVisit = current.visits.isEmpty
+        ? null
+        : current.visits.firstWhere((visit) => visit.id == compareBeforeId,
+            orElse: () => current.visits.last);
+    final afterVisit = current.visits.isEmpty
+        ? null
+        : current.visits.firstWhere((visit) => visit.id == compareAfterId,
+            orElse: () => current.visits.first);
     return Scaffold(
       appBar: AppBar(
           title: Text('Plant journal',
@@ -545,26 +555,43 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
                               color: FloraPalette.forest,
                               letterSpacing: 1)),
                       const SizedBox(height: 6),
-                      const Text('Your first and latest photos of this plant.',
+                      const Text('Pick two visits to see what changed.',
                           style: TextStyle(color: FloraPalette.muted)),
                       const SizedBox(height: 12),
                       Row(children: [
                         Expanded(
+                            child: _ComparePicker(
+                                label: 'BEFORE',
+                                visits: current.visits,
+                                selectedId: beforeVisit!.id,
+                                onChanged: (id) =>
+                                    setState(() => compareBeforeId = id))),
+                        const SizedBox(width: 10),
+                        Expanded(
+                            child: _ComparePicker(
+                                label: 'AFTER',
+                                visits: current.visits,
+                                selectedId: afterVisit!.id,
+                                onChanged: (id) =>
+                                    setState(() => compareAfterId = id))),
+                      ]),
+                      const SizedBox(height: 12),
+                      Row(children: [
+                        Expanded(
                             child: _CompareVisit(
-                                label: 'FIRST',
-                                visit: current.visits.last,
+                                label: 'BEFORE',
+                                visit: beforeVisit,
                                 onTap: () async {
-                                  await widget.onOpenVisit(current.visits.last);
+                                  await widget.onOpenVisit(beforeVisit);
                                   await reload();
                                 })),
                         const SizedBox(width: 10),
                         Expanded(
                             child: _CompareVisit(
-                                label: 'LATEST',
-                                visit: current.visits.first,
+                                label: 'AFTER',
+                                visit: afterVisit,
                                 onTap: () async {
-                                  await widget
-                                      .onOpenVisit(current.visits.first);
+                                  await widget.onOpenVisit(afterVisit);
                                   await reload();
                                 })),
                       ]),
@@ -633,6 +660,44 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
       ]),
     );
   }
+}
+
+class _ComparePicker extends StatelessWidget {
+  const _ComparePicker(
+      {required this.label,
+      required this.visits,
+      required this.selectedId,
+      required this.onChanged});
+  final String label;
+  final List<Observation> visits;
+  final String selectedId;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => InputDecorator(
+        decoration: InputDecoration(
+            labelText: label,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 4)),
+        child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+          value: selectedId,
+          isExpanded: true,
+          items: visits
+              .map((visit) => DropdownMenuItem(
+                    value: visit.id,
+                    child: Text(
+                        MaterialLocalizations.of(context)
+                            .formatMediumDate(visit.createdAt.toLocal()),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(),
+          onChanged: (id) {
+            if (id != null) onChanged(id);
+          },
+        )),
+      );
 }
 
 class _CompareVisit extends StatelessWidget {
