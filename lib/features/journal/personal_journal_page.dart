@@ -33,6 +33,7 @@ class PersonalJournalPage extends StatefulWidget {
 class _PersonalJournalPageState extends State<PersonalJournalPage> {
   String search = '';
   bool unknownOnly = false;
+  bool notesOnly = false;
 
   Future<void> openPlant(PersonalPlant plant) async {
     await Navigator.of(context).push(MaterialPageRoute(
@@ -60,6 +61,7 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
           (plant.speciesId != null || plant.customName.trim().isNotEmpty)) {
         return false;
       }
+      if (notesOnly && visit.notes.trim().isEmpty) return false;
       return '${plant.displayName} ${plant.plantLabel} ${plant.placeLabel} ${visit.notes}'
           .toLowerCase()
           .contains(query);
@@ -130,10 +132,14 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                       labelText: 'Search visits',
                       hintText: 'Name, place, or note')),
               const SizedBox(height: 14),
-              Row(children: [
+              Wrap(spacing: 8, runSpacing: 8, children: [
                 _filter('All visits', false),
-                const SizedBox(width: 8),
                 _filter('Unknown', true),
+                FilterChip(
+                    label: const Text('With notes'),
+                    selected: notesOnly,
+                    onSelected: (selected) =>
+                        setState(() => notesOnly = selected)),
               ]),
               const SizedBox(height: 18),
               if (visits.isEmpty)
