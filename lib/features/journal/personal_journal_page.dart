@@ -610,12 +610,21 @@ class _PersonalPlantPageState extends State<PersonalPlantPage> {
                             minimumSize: const Size.fromHeight(54))),
                     if (current.visits.length > 1) ...[
                       const SizedBox(height: 28),
-                      const Text('THEN & NOW',
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: FloraPalette.forest,
-                              letterSpacing: 1)),
+                      Row(children: [
+                        const Expanded(
+                            child: Text('THEN & NOW',
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                    color: FloraPalette.forest,
+                                    letterSpacing: 1))),
+                        TextButton(
+                            onPressed: () => setState(() {
+                                  compareBeforeId = null;
+                                  compareAfterId = null;
+                                }),
+                            child: const Text('First & latest')),
+                      ]),
                       const SizedBox(height: 6),
                       const Text('Pick two visits to see what changed.',
                           style: TextStyle(color: FloraPalette.muted)),
