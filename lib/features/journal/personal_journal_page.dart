@@ -192,6 +192,10 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                     onPressed: () =>
                         setState(() => oldestFirst = !oldestFirst)),
               ]),
+              const SizedBox(height: 10),
+              Text(
+                  '${visits.length} matching ${visits.length == 1 ? 'visit' : 'visits'}',
+                  style: FloraType.caption),
               const SizedBox(height: 18),
               if (visits.isEmpty)
                 Padding(
