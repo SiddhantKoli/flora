@@ -35,6 +35,7 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
   bool unknownOnly = false;
   bool notesOnly = false;
   bool multiPhotoOnly = false;
+  bool thisWeekOnly = false;
   bool oldestFirst = false;
 
   Future<void> openPlant(PersonalPlant plant) async {
@@ -56,6 +57,9 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final query = search.trim().toLowerCase();
+    final today = DateTime.now();
+    final weekStart = DateTime(today.year, today.month, today.day)
+        .subtract(Duration(days: today.weekday - 1));
     final visits = widget.state.observations.where((visit) {
       final plant = widget.state.plantById(visit.plantId);
       if (plant == null) return false;
@@ -66,6 +70,11 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
       if (notesOnly && visit.notes.trim().isEmpty) return false;
       if (multiPhotoOnly && visit.allImagePaths.length < 2) return false;
       final date = visit.createdAt.toLocal();
+      if (thisWeekOnly &&
+          (date.isBefore(weekStart) ||
+              !date.isBefore(weekStart.add(const Duration(days: 7))))) {
+        return false;
+      }
       final dateSearch =
           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
       return '${plant.displayName} ${plant.plantLabel} ${plant.placeLabel} ${visit.notes} $dateSearch'
@@ -153,6 +162,11 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                     selected: multiPhotoOnly,
                     onSelected: (selected) =>
                         setState(() => multiPhotoOnly = selected)),
+                FilterChip(
+                    label: const Text('This week'),
+                    selected: thisWeekOnly,
+                    onSelected: (selected) =>
+                        setState(() => thisWeekOnly = selected)),
                 ActionChip(
                     avatar: const Icon(Icons.swap_vert_rounded, size: 18),
                     label: Text(oldestFirst ? 'Oldest first' : 'Newest first'),
