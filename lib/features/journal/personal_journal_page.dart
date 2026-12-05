@@ -31,12 +31,30 @@ class PersonalJournalPage extends StatefulWidget {
 }
 
 class _PersonalJournalPageState extends State<PersonalJournalPage> {
+  final searchController = TextEditingController();
   String search = '';
   bool unknownOnly = false;
   bool notesOnly = false;
   bool multiPhotoOnly = false;
   bool thisWeekOnly = false;
   bool oldestFirst = false;
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void clearFilters() {
+    searchController.clear();
+    setState(() {
+      search = '';
+      unknownOnly = false;
+      notesOnly = false;
+      multiPhotoOnly = false;
+      thisWeekOnly = false;
+    });
+  }
 
   Future<void> openPlant(PersonalPlant plant) async {
     await Navigator.of(context).push(MaterialPageRoute(
@@ -143,6 +161,7 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
               _EmptyJournal(onAddPlant: widget.onAddPlant)
             else ...[
               TextField(
+                  controller: searchController,
                   onChanged: (value) => setState(() => search = value),
                   decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.search_rounded),
@@ -177,9 +196,14 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
               if (visits.isEmpty)
                 Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Center(
-                        child: Text('No visits match. Try another search.',
-                            style: FloraType.body)))
+                    child: Column(children: [
+                      Text('No visits match these filters.',
+                          style: FloraType.body),
+                      const SizedBox(height: 8),
+                      TextButton(
+                          onPressed: clearFilters,
+                          child: const Text('Clear filters')),
+                    ]))
               else ...[
                 Text(oldestFirst ? 'First page' : 'Latest page',
                     style: FloraType.title),
