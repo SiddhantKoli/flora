@@ -62,7 +62,10 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
         return false;
       }
       if (notesOnly && visit.notes.trim().isEmpty) return false;
-      return '${plant.displayName} ${plant.plantLabel} ${plant.placeLabel} ${visit.notes}'
+      final date = visit.createdAt.toLocal();
+      final dateSearch =
+          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      return '${plant.displayName} ${plant.plantLabel} ${plant.placeLabel} ${visit.notes} $dateSearch'
           .toLowerCase()
           .contains(query);
     }).toList()
@@ -130,7 +133,7 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                   decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.search_rounded),
                       labelText: 'Search visits',
-                      hintText: 'Name, place, or note')),
+                      hintText: 'Name, place, note, or YYYY-MM-DD')),
               const SizedBox(height: 14),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 _filter('All visits', false),
