@@ -34,6 +34,7 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
   String search = '';
   bool unknownOnly = false;
   bool notesOnly = false;
+  bool oldestFirst = false;
 
   Future<void> openPlant(PersonalPlant plant) async {
     await Navigator.of(context).push(MaterialPageRoute(
@@ -69,7 +70,9 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
           .toLowerCase()
           .contains(query);
     }).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      ..sort((a, b) => oldestFirst
+          ? a.createdAt.compareTo(b.createdAt)
+          : b.createdAt.compareTo(a.createdAt));
     Widget? featured;
     if (visits.isNotEmpty) {
       final visit = visits.first;
@@ -143,6 +146,11 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                     selected: notesOnly,
                     onSelected: (selected) =>
                         setState(() => notesOnly = selected)),
+                ActionChip(
+                    avatar: const Icon(Icons.swap_vert_rounded, size: 18),
+                    label: Text(oldestFirst ? 'Oldest first' : 'Newest first'),
+                    onPressed: () =>
+                        setState(() => oldestFirst = !oldestFirst)),
               ]),
               const SizedBox(height: 18),
               if (visits.isEmpty)
@@ -152,12 +160,14 @@ class _PersonalJournalPageState extends State<PersonalJournalPage> {
                         child: Text('No visits match. Try another search.',
                             style: FloraType.body)))
               else ...[
-                Text('Latest page', style: FloraType.title),
+                Text(oldestFirst ? 'First page' : 'Latest page',
+                    style: FloraType.title),
                 const SizedBox(height: 14),
                 featured!,
                 if (visits.length > 1) ...[
                   const SizedBox(height: 28),
-                  Text('Earlier pages', style: FloraType.title),
+                  Text(oldestFirst ? 'Later pages' : 'Earlier pages',
+                      style: FloraType.title),
                 ],
               ],
             ],
