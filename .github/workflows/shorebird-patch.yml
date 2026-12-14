@@ -1,0 +1,72 @@
+name: Shorebird Patch (OTA)
+
+# Pushes an over-the-air Dart patch to installed Flora apps on every
+# push to main, so the app on Siddhant's phone updates itself on next
+# launch without reinstalling the APK.
+#
+# This job SKIPS cleanly (does not fail) until Shorebird is set up:
+#   1. shorebird.yaml contains a real app_id (not the placeholder), and
+#   2. the SHOREBIRD_TOKEN repository secret exists.
+# See docs/SHOREBIRD-SETUP.md for the one-time setup steps.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shorebird-patch
+  cancel-in-progress: false
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Shorebird is configured
+        id: check
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          if [ ! -f shorebird.yaml ]; then
+            echo "shorebird.yaml missing - skipping patch."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if grep -q "REPLACE_WITH_YOUR_SHOREBIRD_APP_ID" shorebird.yaml; then
+            echo "shorebird.yaml still has placeholder app_id - skipping patch."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$SHOREBIRD_TOKEN" ]; then
+            echo "SHOREBIRD_TOKEN secret not set - skipping patch."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Shorebird configured - patching."
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java 17
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Shorebird
+        if: steps.check.outputs.ready == 'true'
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Create OTA patch (Android, latest release)
+        if: steps.check.outputs.ready == 'true'
+        uses: shorebirdtech/shorebird-patch@v1
+        with:
+          platform: android
+          release-version: latest
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
