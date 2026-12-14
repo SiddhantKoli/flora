@@ -1,0 +1,13 @@
+# Shorebird Code Push configuration for Flora.
+#
+# PLACEHOLDER: replace the app_id below with the real one from
+# `shorebird init` (see docs/SHOREBIRD-SETUP.md). Until then, the
+# shorebird-patch workflow skips itself and nothing breaks.
+#
+# Note: `shorebird init` also adds this file to the flutter assets
+# section of pubspec.yaml - that step is required for OTA updates.
+app_id: REPLACE_WITH_YOUR_SHOREBIRD_APP_ID
+
+# Uncomment to enable automatic update checks on app launch
+# (this is the default behaviour):
+# auto_update: true
